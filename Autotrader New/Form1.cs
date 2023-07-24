@@ -15,6 +15,9 @@ using MySql.Data.MySqlClient;
 using OpenQA.Selenium.Internal;
 using System.Runtime.InteropServices;
 using System.Data.SqlClient;
+using static System.Collections.Specialized.BitVector32;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.Tab;
+using System.Diagnostics.Metrics;
 
 namespace Autotrader_tracker
 {
@@ -192,30 +195,92 @@ namespace Autotrader_tracker
 
                 }
             }
-            string[,] carclasstable = new string[14, 2]
+                string[,] CarDarray1 = new string[14,7];
+
+
+
+            int Counter = 0;
+
+
+
+            //'" + sqlFormattedDate + "'
+
+
+
+
+
+
+            //for (int i = 0; i < 14; i++)
+           // {
+                for (int j = 0; j < 14; j++)
+                {
+                    for (int k = 0; k < 7; k++)
+                    {
+                        Counter = j + 1;
+                        string Counter1 = Counter.ToString();
+                        string[,] carclasstable1 = new string[7, 2]
+                        {
+                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/a","Xpath"},
+                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/p[1]","Xpath"},
+                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/p[2]","Xpath"},
+                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/ul","Xpath"},
+                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/div/p/span[5]","Xpath"},
+                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/div/p/span[1]","Xpath"},
+                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/div","Xpath"},
+                        };
+                        
+
+
+                        CarDarray1[j, k] = Cardetailsfunc(carclasstable1[k, 0], carclasstable1[k, 1], driver);
+                    }
+                }
+           // }
+                
+
+                
+
+                
+                
+                   
+
+                
+            
+                
+                
+                
+            string[,] carclasstable = new string[21, 2]
                                                 {
-                                                { "bhYWPt","Class"},
-                                                { "VTOnK","Class"},
-                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[1]/section/div/div/div/section/section/p[2]","Xpath"},
-                                                { "bCYfzz","Class"},
-                                                { "jVGMCM","Class"},
-                                                {"izRRDj","Class"},
-                                                { "eRdvHw","Class"},
+                                                { "bhYWPt","Class"},// Car model
+                                                { "VTOnK","Class"},// Car Engine
+                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[1]/section/div/div/div/section/section/p[2]","Xpath"},//Extra Detais
+                                                { "bCYfzz","Class"},// Car specification
+                                                { "jVGMCM","Class"},// Distance from entered postcode
+                                                {"izRRDj","Class"},//Seller
+                                                { "eRdvHw","Class"},//Price
+                                               
                                                 { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[2]/section/div/div/div/section/section/a","Xpath"},
                                                 { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[2]/section/div/div/div/section/section/p[1]","Xpath"},
                                                 { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[2]/section/div/div/div/section/section/p[2]","Xpath"},
                                                 { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[2]/section/div/div/div/section/section/ul","Xpath"},
-                                                { "vnzOb","Class"},
-                                                { "VTOnK","Class"},
-                                                { "VTOnK","Class"},
+                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[2]/section/div/div/div/div/p/span[5]","Xpath"},
+                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[2]/section/div/div/div/section/section/div","Xpath"},
+                                                    { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[3]/section/div/div/div/section/section/p[1]","Xpath"},
+
+                                                    { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[3]/section/div/div/div/section/section/a","Xpath"},
+                                                    { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[3]/section/div/div/div/section/section/p[1]","Xpath"},
+                                                    { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[3]/section/div/div/div/section/section/p[2]","Xpath"},
+                                                    { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[3]/section/div/div/div/section/section/ul","Xpath"},
+                                                    { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[3]/section/div/div/div/div/p/span[5]","Xpath"},
+                                                    { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[3]/section/div/div/div/div/p/span[1]","Xpath"},
+                                                    { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[3]/section/div/div/div/section/section/div","Xpath"},
 
                                                 };
-            string[] CarDarray = new string[14];
+            string[] CarDarray = new string[21];
             for (int i = 0; i < carclasstable.GetLength(0); i++)
             {
 
 
-                string table = carclasstable[i, 0];
+                //string table = carclasstable[i, 0];
 
                 CarDarray[i] = Cardetailsfunc(carclasstable[i, 0], carclasstable[i, 1], driver);
 
