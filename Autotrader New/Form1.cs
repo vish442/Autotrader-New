@@ -39,15 +39,17 @@ namespace Autotrader_tracker
            
 
         }
-        private string SQLupdate(string Price, string Address, string Features)
+        private string SQLupdate(string Car_model, string Car_engine, string Extra_details, string Car_Spec, string Distance, string Seller, string Price )
 
         {
+            System.Threading.Thread.Sleep(1000);
             string connStr = "server=localhost;user=root;database=zoopla data;port=3306;password=Laptop96";
             MySqlConnection conn = new MySqlConnection(connStr);
             conn.Open();
             DateTime myDateTime = DateTime.Now;
+            Price= Price.Replace("Save","");
             string sqlFormattedDate = myDateTime.ToString("yyyy-MM-dd HH:mm:ss.fff");
-            string sql = "INSERT INTO `zoopla data`.`table` (`Time`, `Price`, `Address`) VALUES ('" + sqlFormattedDate + "','" + Price + "', '" + Address + "'  )";
+            string sql = "INSERT INTO `autotrader`.`autotrader` (`Time`, `Car model`, `Car engine`, `Car Details`, `Car Spec`, `Distance`, `Seller`, `Price`) VALUES ('" + sqlFormattedDate + "','" + Car_model + "', '" + Car_engine +  "', '" + Extra_details+ "', '" + Car_Spec + "', '" + Distance + "', '" + Seller + "', '"+ Price + "' )";
             //sql += "+Price+";
             MySqlCommand cmd = new MySqlCommand(sql, conn);
             //MySqlDataReader rdr = cmd.ExecuteReader();
@@ -61,6 +63,7 @@ namespace Autotrader_tracker
 
         {
             string Car_Type = "";
+            string Car_Type1 = "";
             if (Type == "Class")
             //string Car_Type;
             {
@@ -71,7 +74,8 @@ namespace Autotrader_tracker
 
                         // driver = new FirefoxDriver();
                         // string Car_Type = driver.FindElement(By.XPath("/html/body/div[3]/div[1]/main/article/div[2]/ul/li[1]/section/div/div/div/section/section/a")).Text;
-                        Car_Type = driver.FindElement(By.ClassName(HTMLCLASSName)).Text;
+                        Car_Type1 = driver.FindElement(By.ClassName(HTMLCLASSName)).Text;
+                        Car_Type = Car_Type1.Replace("'", "");
                         //String Temp = driver.FindElement(By.XPath("/html/body/div[3]/div[1]/main/article/div[2]/ul/li[1]/section/div/div/div/section/section/a")).Text;
 
                         if (Car_Type != null)
@@ -96,7 +100,8 @@ namespace Autotrader_tracker
 
                             // driver = new FirefoxDriver();
                             // string Car_Type = driver.FindElement(By.XPath("/html/body/div[3]/div[1]/main/article/div[2]/ul/li[1]/section/div/div/div/section/section/a")).Text;
-                            Car_Type = driver.FindElement(By.XPath(HTMLCLASSName)).Text;
+                            Car_Type1 = driver.FindElement(By.XPath(HTMLCLASSName)).Text;
+                            Car_Type = Car_Type1.Replace("'", "");
                             //String Temp = driver.FindElement(By.XPath("/html/body/div[3]/div[1]/main/article/div[2]/ul/li[1]/section/div/div/div/section/section/a")).Text;
 
                             if (Car_Type != null)
@@ -195,23 +200,9 @@ namespace Autotrader_tracker
 
                 }
             }
-                string[,] CarDarray1 = new string[14,7];
-
-
-
+            string[,] CarDarray1 = new string[14,7];
             int Counter = 0;
 
-
-
-            //'" + sqlFormattedDate + "'
-
-
-
-
-
-
-            //for (int i = 0; i < 14; i++)
-           // {
                 for (int j = 0; j < 14; j++)
                 {
                     for (int k = 0; k < 7; k++)
@@ -220,13 +211,13 @@ namespace Autotrader_tracker
                         string Counter1 = Counter.ToString();
                         string[,] carclasstable1 = new string[7, 2]
                         {
-                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/a","Xpath"},
-                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/p[1]","Xpath"},
-                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/p[2]","Xpath"},
-                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/ul","Xpath"},
-                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/div/p/span[5]","Xpath"},
-                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/div/p/span[1]","Xpath"},
-                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/div","Xpath"},
+                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/a","Xpath"},// Car model
+                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/p[1]","Xpath"},// Car Engine
+                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/p[2]","Xpath"},//Extra Detais
+                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/ul","Xpath"},// Car specification
+                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/div/p/span[5]","Xpath"},// Distance from entered postcode
+                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/div/p/span[1]","Xpath"},//Seller
+                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/div","Xpath"},//Price
                         };
                         
 
@@ -234,72 +225,32 @@ namespace Autotrader_tracker
                         CarDarray1[j, k] = Cardetailsfunc(carclasstable1[k, 0], carclasstable1[k, 1], driver);
                     }
                 }
-           // }
-                
-
-                
-
-                
-                
-                   
-
-                
-            
-                
-                
-                
-            string[,] carclasstable = new string[21, 2]
-                                                {
-                                                { "bhYWPt","Class"},// Car model
-                                                { "VTOnK","Class"},// Car Engine
-                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[1]/section/div/div/div/section/section/p[2]","Xpath"},//Extra Detais
-                                                { "bCYfzz","Class"},// Car specification
-                                                { "jVGMCM","Class"},// Distance from entered postcode
-                                                {"izRRDj","Class"},//Seller
-                                                { "eRdvHw","Class"},//Price
-                                               
-                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[2]/section/div/div/div/section/section/a","Xpath"},
-                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[2]/section/div/div/div/section/section/p[1]","Xpath"},
-                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[2]/section/div/div/div/section/section/p[2]","Xpath"},
-                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[2]/section/div/div/div/section/section/ul","Xpath"},
-                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[2]/section/div/div/div/div/p/span[5]","Xpath"},
-                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[2]/section/div/div/div/section/section/div","Xpath"},
-                                                    { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[3]/section/div/div/div/section/section/p[1]","Xpath"},
-
-                                                    { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[3]/section/div/div/div/section/section/a","Xpath"},
-                                                    { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[3]/section/div/div/div/section/section/p[1]","Xpath"},
-                                                    { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[3]/section/div/div/div/section/section/p[2]","Xpath"},
-                                                    { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[3]/section/div/div/div/section/section/ul","Xpath"},
-                                                    { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[3]/section/div/div/div/div/p/span[5]","Xpath"},
-                                                    { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[3]/section/div/div/div/div/p/span[1]","Xpath"},
-                                                    { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[3]/section/div/div/div/section/section/div","Xpath"},
-
-                                                };
-            string[] CarDarray = new string[21];
-            for (int i = 0; i < carclasstable.GetLength(0); i++)
-            {
-
-
-                //string table = carclasstable[i, 0];
-
-                CarDarray[i] = Cardetailsfunc(carclasstable[i, 0], carclasstable[i, 1], driver);
-
-            }
-
-            string cartype = "VTOnK";
-            string htmltype = "Class";
-            string CarD = Cardetailsfunc(cartype, htmltype, driver);
-            string cartype1 = "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[1]/section/div/div/div/section/section/p[2]";
-            string htmltype1 = "Xpath";
-            string CarDextra = Cardetailsfunc(cartype1, htmltype1, driver);
-            string car_specificsclass = "bCYfzz";
-            string car_specific = Cardetailsfunc(car_specificsclass, htmltype, driver);
-
-
-
-
+     
             driver.Quit();
-            //SQLupdate(Price, Address, Features);
+            string[,] carclasstablesql = new string[7, 1]
+            {
+                { "Car Model" },
+                { "Car Engine" },
+                { "Extra Detail" },
+                { "Car Spec" },
+                { "Distance from postcode" },
+                { "Seller" },
+                { "Price" },
+            };
+           for (int j = 0; j < 14; j++)
+            {
+               
+               
+
+                   
+                    
+                 SQLupdate(CarDarray1[j,0], CarDarray1[j, 1], CarDarray1[j, 2], CarDarray1[j, 3], CarDarray1[j, 4], CarDarray1[j, 5], CarDarray1[j, 6]);
+
+
+
+                
+            }
+            
         }
 
         private void button3_Click(object sender, EventArgs e)
