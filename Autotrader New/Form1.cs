@@ -42,28 +42,36 @@ namespace Autotrader_tracker
         private string SQLupdate(string Car_model, string Car_engine, string Extra_details, string Car_Spec, string Distance, string Seller, string Price )
 
         {
-            System.Threading.Thread.Sleep(1000);
-            string connStr = "server=localhost;user=root;database=zoopla data;port=3306;password=Laptop96";
-            MySqlConnection conn = new MySqlConnection(connStr);
-            conn.Open();
-            DateTime myDateTime = DateTime.Now;
-            Price= Price.Replace("Save","");
-            string sqlFormattedDate = myDateTime.ToString("yyyy-MM-dd HH:mm:ss.fff");
-            string sql = "INSERT INTO `autotrader`.`autotrader` (`Time`, `Car model`, `Car engine`, `Car Details`, `Car Spec`, `Distance`, `Seller`, `Price`) VALUES ('" + sqlFormattedDate + "','" + Car_model + "', '" + Car_engine +  "', '" + Extra_details+ "', '" + Car_Spec + "', '" + Distance + "', '" + Seller + "', '"+ Price + "' )";
-            //sql += "+Price+";
-            MySqlCommand cmd = new MySqlCommand(sql, conn);
-            //MySqlDataReader rdr = cmd.ExecuteReader();
-            int value = cmd.ExecuteNonQuery();
-            conn.Close();
-            return null;
-            //create a function to check url?
+            if (Car_model == "" | Car_Spec == "" | Car_engine == "" | Extra_details == "" | Distance == "" | Seller == "" | Price == "")
+            {
+
+                return null;
+            }
+            else
+            {
+                System.Threading.Thread.Sleep(1000);
+                string connStr = "server=localhost;user=root;database=zoopla data;port=3306;password=Laptop96";
+                MySqlConnection conn = new MySqlConnection(connStr);
+                conn.Open();
+                DateTime myDateTime = DateTime.Now;
+                Price = Price.Replace("Save", "");
+                string sqlFormattedDate = myDateTime.ToString("yyyy-MM-dd HH:mm:ss.fff");
+                string sql = "INSERT INTO `autotrader`.`autotrader` (`Time`, `Car model`, `Car engine`, `Car Details`, `Car Spec`, `Distance`, `Seller`, `Price`) VALUES ('" + sqlFormattedDate + "','" + Car_model + "', '" + Car_engine + "', '" + Extra_details + "', '" + Car_Spec + "', '" + Distance + "', '" + Seller + "', '" + Price + "' )";
+                //sql += "+Price+";
+                MySqlCommand cmd = new MySqlCommand(sql, conn);
+                //MySqlDataReader rdr = cmd.ExecuteReader();
+                int value = cmd.ExecuteNonQuery();
+                conn.Close();
+                return null;
+                //create a function to check url?
+            }
         }
 
         public string Cardetailsfunc(string HTMLCLASSName, string Type, IWebDriver driver)
 
         {
             string Car_Type = "";
-            string Car_Type1 = "";
+            //string Car_Type1 = "";
             if (Type == "Class")
             //string Car_Type;
             {
@@ -74,8 +82,8 @@ namespace Autotrader_tracker
 
                         // driver = new FirefoxDriver();
                         // string Car_Type = driver.FindElement(By.XPath("/html/body/div[3]/div[1]/main/article/div[2]/ul/li[1]/section/div/div/div/section/section/a")).Text;
-                        Car_Type1 = driver.FindElement(By.ClassName(HTMLCLASSName)).Text;
-                        Car_Type = Car_Type1.Replace("'", "");
+                        Car_Type = driver.FindElement(By.ClassName(HTMLCLASSName)).Text;
+                        Car_Type = Car_Type.Replace("'", "''");
                         //String Temp = driver.FindElement(By.XPath("/html/body/div[3]/div[1]/main/article/div[2]/ul/li[1]/section/div/div/div/section/section/a")).Text;
 
                         if (Car_Type != null)
@@ -100,8 +108,8 @@ namespace Autotrader_tracker
 
                             // driver = new FirefoxDriver();
                             // string Car_Type = driver.FindElement(By.XPath("/html/body/div[3]/div[1]/main/article/div[2]/ul/li[1]/section/div/div/div/section/section/a")).Text;
-                            Car_Type1 = driver.FindElement(By.XPath(HTMLCLASSName)).Text;
-                            Car_Type = Car_Type1.Replace("'", "");
+                            Car_Type = driver.FindElement(By.XPath(HTMLCLASSName)).Text;
+                            Car_Type = Car_Type.Replace("'", "''");
                             //String Temp = driver.FindElement(By.XPath("/html/body/div[3]/div[1]/main/article/div[2]/ul/li[1]/section/div/div/div/section/section/a")).Text;
 
                             if (Car_Type != null)
@@ -227,7 +235,7 @@ namespace Autotrader_tracker
                 }
      
             driver.Quit();
-            string[,] carclasstablesql = new string[7, 1]
+           /* string[,] carclasstablesql = new string[7, 1]
             {
                 { "Car Model" },
                 { "Car Engine" },
@@ -236,7 +244,7 @@ namespace Autotrader_tracker
                 { "Distance from postcode" },
                 { "Seller" },
                 { "Price" },
-            };
+            };*/
            for (int j = 0; j < 14; j++)
             {
                
