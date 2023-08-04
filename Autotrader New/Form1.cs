@@ -18,6 +18,8 @@ using System.Data.SqlClient;
 using static System.Collections.Specialized.BitVector32;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.Tab;
 using System.Diagnostics.Metrics;
+using IronOcr;
+using System.Xml.Linq;
 
 namespace Autotrader_tracker
 {
@@ -98,9 +100,9 @@ namespace Autotrader_tracker
                     }
                 }
             }
-            else if (Type == "Xpath")
+            if (Type == "Xpath")
             {
-                {
+                
                     for (int i = 0; i < 11; i++)
                     {
                         try
@@ -123,11 +125,46 @@ namespace Autotrader_tracker
                             return Car_Type;
                         }
                     }
-                }
+                
 
 
             }
-            return Car_Type;
+            if (Type == "Xpath-Image")
+            {
+                try
+                {
+                    var images = driver.FindElement(By.XPath(HTMLCLASSName));
+                    var ImageURl = images.GetAttribute("src");
+                    var ImageName = images.GetAttribute("alt");
+                    WebClient Downloader = new WebClient();
+                    Downloader.DownloadFile(ImageURl, "C:\\Users\\Vish\\OneDrive\\Documents\\Image Downloads\\" + ".jpg");
+
+                    var ocr = new IronTesseract();
+                    using (var Input = new OcrInput(@"C:\Users\Vish\OneDrive\Documents\Image Downloads\closeup.jpg"))
+                    {
+                        try
+                        {
+                            Input.FindTextRegion();
+                            OcrResult result = ocr.Read(Input);
+                            var Result = ocr.Read(Input);
+                            string LP = Result.Text;
+                        }
+                        catch (System.DivideByZeroException)
+                        {
+                            return Car_Type;
+                        }
+
+                    }
+
+
+                }
+                catch (OpenQA.Selenium.NoSuchElementException)
+                {
+                    return Car_Type;
+                }
+                return Car_Type;
+            }
+                return Car_Type;
         }
 
         private void button2_Click(object sender, EventArgs e)
@@ -208,16 +245,16 @@ namespace Autotrader_tracker
 
                 }
             }
-            string[,] CarDarray1 = new string[14,7];
+            string[,] CarDarray1 = new string[14,8];
             int Counter = 0;
 
                 for (int j = 0; j < 14; j++)
                 {
-                    for (int k = 0; k < 7; k++)
+                    for (int k = 0; k < 8; k++)
                     {
                         Counter = j + 1;
                         string Counter1 = Counter.ToString();
-                        string[,] carclasstable1 = new string[7, 2]
+                        string[,] carclasstable1 = new string[8, 2]
                         {
                                                 { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/a","Xpath"},// Car model
                                                 { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/p[1]","Xpath"},// Car Engine
@@ -226,14 +263,18 @@ namespace Autotrader_tracker
                                                 { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/div/p/span[5]","Xpath"},// Distance from entered postcode
                                                 { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/div/p/span[1]","Xpath"},//Seller
                                                 { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/div","Xpath"},//Price
+                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/figure/div/img","Xpath-Image"}, //Image
                         };
                         
-
+                    
 
                         CarDarray1[j, k] = Cardetailsfunc(carclasstable1[k, 0], carclasstable1[k, 1], driver);
                     }
                 }
-     
+
+
+               
+                
             driver.Quit();
            /* string[,] carclasstablesql = new string[7, 1]
             {
