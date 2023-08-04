@@ -20,6 +20,7 @@ using static System.Windows.Forms.VisualStyles.VisualStyleElement.Tab;
 using System.Diagnostics.Metrics;
 using IronOcr;
 using System.Xml.Linq;
+using IronOcr.Exceptions;
 
 namespace Autotrader_tracker
 {
@@ -36,6 +37,11 @@ namespace Autotrader_tracker
             InitializeComponent();
         }
 
+        string GetLine(string text, int lineNo)
+        {
+            string[] lines = text.Replace("\r", "").Split('\n');
+            return lines.Length >= lineNo ? lines[lineNo - 1] : null;
+        }
         private void button1_Click(object sender, EventArgs e)
         {
            
@@ -52,13 +58,14 @@ namespace Autotrader_tracker
             else
             {
                 System.Threading.Thread.Sleep(1000);
+                string Milage= GetLine(Extra_details, 3);
                 string connStr = "server=localhost;user=root;database=zoopla data;port=3306;password=Laptop96";
                 MySqlConnection conn = new MySqlConnection(connStr);
                 conn.Open();
                 DateTime myDateTime = DateTime.Now;
                 Price = Price.Replace("Save", "");
                 string sqlFormattedDate = myDateTime.ToString("yyyy-MM-dd HH:mm:ss.fff");
-                string sql = "INSERT INTO `autotrader`.`autotrader` (`Time`, `Car model`, `Car engine`, `Car Details`, `Car Spec`, `Distance`, `Seller`, `Price`) VALUES ('" + sqlFormattedDate + "','" + Car_model + "', '" + Car_engine + "', '" + Extra_details + "', '" + Car_Spec + "', '" + Distance + "', '" + Seller + "', '" + Price + "' )";
+                string sql = "INSERT INTO `autotrader`.`autotrader` (`Time`, `Car model`, `Car engine`, `Car Details`, `Car Spec`, `Distance`, `Seller`, `Price`, `Milage`) VALUES ('" + sqlFormattedDate + "','" + Car_model + "', '" + Car_engine + "', '" + Extra_details + "', '" + Car_Spec + "', '" + Distance + "', '" + Seller + "', '" + Price + "' ,'" + Milage + "')";
                 //sql += "+Price+";
                 MySqlCommand cmd = new MySqlCommand(sql, conn);
                 //MySqlDataReader rdr = cmd.ExecuteReader();
@@ -140,18 +147,27 @@ namespace Autotrader_tracker
                     Downloader.DownloadFile(ImageURl, "C:\\Users\\Vish\\OneDrive\\Documents\\Image Downloads\\" + ".jpg");
 
                     var ocr = new IronTesseract();
-                    using (var Input = new OcrInput(@"C:\Users\Vish\OneDrive\Documents\Image Downloads\closeup.jpg"))
+                    using (var Input = new OcrInput(@"C:\Users\Vish\OneDrive\Documents\Image Downloads\.jpg"))
                     {
                         try
                         {
+                            Input.DeNoise();
+                            Input.Deskew();
                             Input.FindTextRegion();
                             OcrResult result = ocr.Read(Input);
                             var Result = ocr.Read(Input);
                             string LP = Result.Text;
+                            //string imageText = new IronTesseract().Read(@"C:\Users\Vish\OneDrive\Documents\Image Downloads\closeup.jpg").Text;
                         }
                         catch (System.DivideByZeroException)
                         {
                             return Car_Type;
+                        }
+                        catch(IronOcr.Exceptions.IronOcrNativeException)
+
+                        { 
+                            return Car_Type;
+                        
                         }
 
                     }
