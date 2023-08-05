@@ -2,15 +2,15 @@
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
-using System.Drawing;
+
 using System.Linq;
-using System.Text;
+
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Net;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Firefox;
-using MySql.Data;
+
 using MySql.Data.MySqlClient;
 using OpenQA.Selenium.Internal;
 using System.Runtime.InteropServices;
@@ -21,22 +21,38 @@ using System.Diagnostics.Metrics;
 using IronOcr;
 using System.Xml.Linq;
 using IronOcr.Exceptions;
+using System.Runtime.CompilerServices;
 
 namespace Autotrader_tracker
 {
 
     public partial class Autotrader : Form
     {
+
         bool Elementthere;
-        bool Elementthere1;
+        bool Elementthere1; 
+       // string Status_update = "Idle";
+        public void richTextBox1_TextChanged(object sender, EventArgs e)
+        {
+            
+            
+        }
 
-
+        
+           
+        
 
         public Autotrader()
         {
             InitializeComponent();
+            Status.Text = "Idle";
         }
 
+        string Status_box()
+        {
+            Status.Text = "Idle";
+            return null;
+        }
         string GetLine(string text, int lineNo)
         {
             string[] lines = text.Replace("\r", "").Split('\n');
@@ -58,14 +74,17 @@ namespace Autotrader_tracker
             else
             {
                 System.Threading.Thread.Sleep(1000);
-                string Milage= GetLine(Extra_details, 3);
+                string Milage= GetLine(Car_Spec, 3);
+                string Reg=GetLine(Car_Spec, 1);
+                string fuel_type=GetLine(Car_Spec, 7);
+                string Tranmission=GetLine(Car_Spec, 6);
                 string connStr = "server=localhost;user=root;database=zoopla data;port=3306;password=Laptop96";
                 MySqlConnection conn = new MySqlConnection(connStr);
                 conn.Open();
                 DateTime myDateTime = DateTime.Now;
                 Price = Price.Replace("Save", "");
                 string sqlFormattedDate = myDateTime.ToString("yyyy-MM-dd HH:mm:ss.fff");
-                string sql = "INSERT INTO `autotrader`.`autotrader` (`Time`, `Car model`, `Car engine`, `Car Details`, `Car Spec`, `Distance`, `Seller`, `Price`, `Milage`) VALUES ('" + sqlFormattedDate + "','" + Car_model + "', '" + Car_engine + "', '" + Extra_details + "', '" + Car_Spec + "', '" + Distance + "', '" + Seller + "', '" + Price + "' ,'" + Milage + "')";
+                string sql = "INSERT INTO `autotrader`.`autotrader` (`Time`, `Car model`, `Car engine`, `Car Details`, `Car Spec`, `Distance`, `Seller`, `Price`, `Milage`, `Reg`,`Fuel type`, `Tranmission`) VALUES ('" + sqlFormattedDate + "','" + Car_model + "', '" + Car_engine + "', '" + Extra_details + "', '" + Car_Spec + "', '" + Distance + "', '" + Seller + "', '" + Price + "' ,'" + Milage + "','" + Reg + "','" + fuel_type + "','" + Tranmission + "')";
                 //sql += "+Price+";
                 MySqlCommand cmd = new MySqlCommand(sql, conn);
                 //MySqlDataReader rdr = cmd.ExecuteReader();
@@ -158,6 +177,7 @@ namespace Autotrader_tracker
                             var Result = ocr.Read(Input);
                             string LP = Result.Text;
                             //string imageText = new IronTesseract().Read(@"C:\Users\Vish\OneDrive\Documents\Image Downloads\closeup.jpg").Text;
+                            Downloader.Dispose();
                         }
                         catch (System.DivideByZeroException)
                         {
@@ -185,6 +205,7 @@ namespace Autotrader_tracker
 
         private void button2_Click(object sender, EventArgs e)
         {
+            Status.Text = "Running";
             IWebDriver driver = new FirefoxDriver();
             driver.Url = "https://www.autotrader.co.uk/car-search?postcode=ha80be&year-to=2023&make=Kia&include-delivery-option=on&advertising-location=at_cars&page=1";
             System.Threading.Thread.Sleep(1500);
@@ -315,7 +336,8 @@ namespace Autotrader_tracker
 
                 
             }
-            
+
+            Status_box();
         }
 
         private void button3_Click(object sender, EventArgs e)
@@ -330,5 +352,7 @@ namespace Autotrader_tracker
 
             }
         }
+
+       
     }
 }
