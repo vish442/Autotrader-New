@@ -31,7 +31,7 @@ namespace Autotrader_tracker
 
         bool Elementthere;
         bool Elementthere1; 
-       // string Status_update = "Idle";
+      
         public void richTextBox1_TextChanged(object sender, EventArgs e)
         {
             
@@ -108,11 +108,10 @@ namespace Autotrader_tracker
                     try
                     {
 
-                        // driver = new FirefoxDriver();
-                        // string Car_Type = driver.FindElement(By.XPath("/html/body/div[3]/div[1]/main/article/div[2]/ul/li[1]/section/div/div/div/section/section/a")).Text;
+                      
                         Car_Type = driver.FindElement(By.ClassName(HTMLCLASSName)).Text;
                         Car_Type = Car_Type.Replace("'", "''");
-                        //String Temp = driver.FindElement(By.XPath("/html/body/div[3]/div[1]/main/article/div[2]/ul/li[1]/section/div/div/div/section/section/a")).Text;
+                       
 
                         if (Car_Type != null)
                         {
@@ -134,11 +133,10 @@ namespace Autotrader_tracker
                         try
                         {
 
-                            // driver = new FirefoxDriver();
-                            // string Car_Type = driver.FindElement(By.XPath("/html/body/div[3]/div[1]/main/article/div[2]/ul/li[1]/section/div/div/div/section/section/a")).Text;
+                            
                             Car_Type = driver.FindElement(By.XPath(HTMLCLASSName)).Text;
                             Car_Type = Car_Type.Replace("'", "''");
-                            //String Temp = driver.FindElement(By.XPath("/html/body/div[3]/div[1]/main/article/div[2]/ul/li[1]/section/div/div/div/section/section/a")).Text;
+                            
 
                             if (Car_Type != null)
                             {
@@ -176,7 +174,6 @@ namespace Autotrader_tracker
                             OcrResult result = ocr.Read(Input);
                             var Result = ocr.Read(Input);
                             string LP = Result.Text;
-                            //string imageText = new IronTesseract().Read(@"C:\Users\Vish\OneDrive\Documents\Image Downloads\closeup.jpg").Text;
                             Downloader.Dispose();
                         }
                         catch (System.DivideByZeroException)
@@ -239,27 +236,7 @@ namespace Autotrader_tracker
             driver.SwitchTo().ParentFrame();
             System.Threading.Thread.Sleep(1500);
 
-            //IWebElement element = driver.(By.Id("UserName"));
-            //string Cardetails = driver.FindElement(By.Id("202307129557840")).Text;
-            // IWebElement parentElement1 = driver.FindElement(By.ClassName("sc-dSbvwS"));
-            // IWebElement childElement1 = parentElement1.FindElement(By.ClassName("sc-kPTPQs"));
-
-            string Cardetails = driver.FindElement(By.ClassName("sc-dSbvwS")).Text;
-
-            try
-            {
-                //Using Xpath sometime works, sometimes it doesnt, using classnames seems to work always
-                Elementthere1 = driver.FindElement(By.XPath("/html/body/div[3]/div[1]/main/article/div[2]/ul/li[1]/section/div/div/div/section/section/a")).Displayed;
-
-                Elementthere = driver.FindElement(By.ClassName("bhYWPt")).Displayed;
-                //Elementthere2 = driver.FindElement(By.CssSelector("#\\32 02304096113221 > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > section:nth-child(2) > section:nth-child(1) > a:nth-child(2)")).Displayed;
-
-            }
-            catch (OpenQA.Selenium.NoSuchElementException)
-            {
-
-            }
-            System.Threading.Thread.Sleep(1500);
+       
 
             for (int i = 0; i < 11; i++)
             {
@@ -267,9 +244,8 @@ namespace Autotrader_tracker
                 {
                     if (Elementthere == true)
                     {
-                        // string Car_Type = driver.FindElement(By.XPath("/html/body/div[3]/div[1]/main/article/div[2]/ul/li[1]/section/div/div/div/section/section/a")).Text;
                         string Car_Type = driver.FindElement(By.ClassName("bhYWPt")).Text;
-                        //String Temp = driver.FindElement(By.XPath("/html/body/div[3]/div[1]/main/article/div[2]/ul/li[1]/section/div/div/div/section/section/a")).Text;
+                        
 
                         if (Car_Type != null)
                         {
@@ -312,17 +288,8 @@ namespace Autotrader_tracker
 
                
                 
-            driver.Quit();
-           /* string[,] carclasstablesql = new string[7, 1]
-            {
-                { "Car Model" },
-                { "Car Engine" },
-                { "Extra Detail" },
-                { "Car Spec" },
-                { "Distance from postcode" },
-                { "Seller" },
-                { "Price" },
-            };*/
+            
+     
            for (int j = 0; j < 14; j++)
             {
                
@@ -338,8 +305,81 @@ namespace Autotrader_tracker
             }
 
             Status_box();
-        }
+            IWebElement nextpage = driver.FindElement(By.XPath("html/body/div[3]/div[1]/main/article/div[2]/div[2]/a"));
+            nextpage.Click();
+            System.Threading.Thread.Sleep(1500);
 
+            //string[,] CarDarray1 = new string[14, 8];
+            Counter = 0;
+
+            for (int j = 0; j < 14; j++)
+            {
+                for (int k = 0; k < 8; k++)
+                {
+                    Counter = j + 1;
+                    string Counter1 = Counter.ToString();
+                    string[,] carclasstable1 = new string[8, 2]
+                    {
+                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/a","Xpath"},// Car model
+                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/p[1]","Xpath"},// Car Engine
+                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/p[2]","Xpath"},//Extra Detais
+                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/ul","Xpath"},// Car specification
+                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/div/p/span[5]","Xpath"},// Distance from entered postcode
+                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/div/p/span[1]","Xpath"},//Seller
+                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/div","Xpath"},//Price
+                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/figure/div/img","Xpath-Image"}, //Image
+                    };
+
+
+
+                    CarDarray1[j, k] = Cardetailsfunc(carclasstable1[k, 0], carclasstable1[k, 1], driver);
+                }
+            }
+
+
+
+
+
+
+            for (int j = 0; j < 14; j++)
+            {
+
+
+
+
+
+                SQLupdate(CarDarray1[j, 0], CarDarray1[j, 1], CarDarray1[j, 2], CarDarray1[j, 3], CarDarray1[j, 4], CarDarray1[j, 5], CarDarray1[j, 6]);
+
+
+
+
+            }
+
+            Status_box();
+            driver.Quit();
+        }
+        
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+       
+
+
+        
+            
+           
         private void button3_Click(object sender, EventArgs e)
         {
             DialogResult dr = MessageBox.Show("Do you want to close?", "Confirm", MessageBoxButtons.YesNo);

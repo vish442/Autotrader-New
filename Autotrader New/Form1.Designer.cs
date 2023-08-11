@@ -55,8 +55,10 @@
             // 
             // Status
             // 
+            this.Status.BackColor = System.Drawing.SystemColors.Window;
             this.Status.Location = new System.Drawing.Point(274, 154);
             this.Status.Name = "Status";
+            this.Status.RightToLeft = System.Windows.Forms.RightToLeft.No;
             this.Status.Size = new System.Drawing.Size(249, 96);
             this.Status.TabIndex = 2;
             this.Status.Text = "";
