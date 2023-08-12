@@ -66,8 +66,48 @@ namespace Autotrader_tracker
 
         }
 
+        private string movepagedown(IWebDriver driver, int i)
+        {
 
-        private string gatherdata(IWebDriver driver)
+            IWebElement nextpage;
+            if (i == 0)
+            {
+                nextpage = driver.FindElement(By.XPath("html/body/div[3]/div[1]/main/article/div[2]/div[2]/a"));
+            }
+            else if (i >= 5)
+            {
+                nextpage = driver.FindElement(By.XPath("html / body / div[3] / div[1] / main / article / div[2] / div[2] / a[3]"));
+
+                
+
+            }
+            else if(i==4)
+            {
+                nextpage = driver.FindElement(By.XPath("html / body / div[3] / div[1] / main / article / div[2] / div[2] / a[3]"));
+
+
+            }
+            else
+            {
+               nextpage = driver.FindElement(By.XPath("html/body/div[3]/div[1]/main/article/div[2]/div[2]/a[2]"));
+                
+            }
+            
+            IJavaScriptExecutor js = (IJavaScriptExecutor)driver;
+                js.ExecuteScript("arguments[0].scrollIntoView();", nextpage);// use javascript to scroll webrowser into view
+                System.Threading.Thread.Sleep(400);
+                nextpage.Click();
+
+
+
+
+
+
+                gatherdata(driver);
+                return null;
+          
+        }
+        public string gatherdata(IWebDriver driver)
         {
             string[,] CarDarray1 = new string[14, 8];
             int Counter = 0;
@@ -193,48 +233,50 @@ namespace Autotrader_tracker
             }
             if (Type == "Xpath-Image")
             {
-                try
-                {
-                    var images = driver.FindElement(By.XPath(HTMLCLASSName));
-                    var ImageURl = images.GetAttribute("src");
-                    var ImageName = images.GetAttribute("alt");
-                    WebClient Downloader = new WebClient();
-                    Downloader.DownloadFile(ImageURl, "C:\\Users\\Vish\\OneDrive\\Documents\\Image Downloads\\" + ".jpg");
+                /* try
+                 {
+                     var images = driver.FindElement(By.XPath(HTMLCLASSName));
+                     var ImageURl = images.GetAttribute("src");
+                     var ImageName = images.GetAttribute("alt");
+                     WebClient Downloader = new WebClient();
+                     Downloader.DownloadFile(ImageURl, "C:\\Users\\Vish\\OneDrive\\Documents\\Image Downloads\\" + ".jpg");
 
-                    var ocr = new IronTesseract();
-                    using (var Input = new OcrInput(@"C:\Users\Vish\OneDrive\Documents\Image Downloads\.jpg"))
-                    {
-                        try
-                        {
-                            Input.DeNoise();
-                            Input.Deskew();
-                            Input.FindTextRegion();
-                            OcrResult result = ocr.Read(Input);
-                            var Result = ocr.Read(Input);
-                            string LP = Result.Text;
-                            Downloader.Dispose();
-                        }
-                        catch (System.DivideByZeroException)
-                        {
-                            return Car_Type;
-                        }
-                        catch(IronOcr.Exceptions.IronOcrNativeException)
+                     var ocr = new IronTesseract();
+                     using (var Input = new OcrInput(@"C:\Users\Vish\OneDrive\Documents\Image Downloads\.jpg"))
+                     {
+                         try
+                         {
+                             Input.DeNoise();
+                             Input.Deskew();
+                             Input.FindTextRegion();
+                             OcrResult result = ocr.Read(Input);
+                             var Result = ocr.Read(Input);
+                             string LP = Result.Text;
+                             Downloader.Dispose();
+                         }
+                         catch (System.DivideByZeroException)
+                         {
+                             return Car_Type;
+                         }
+                         catch(IronOcr.Exceptions.IronOcrNativeException)
 
-                        { 
-                            return Car_Type;
-                        
-                        }
+                         { 
+                             return Car_Type;
 
-                    }
+                         }
 
+                     }
 
-                }
-                catch (OpenQA.Selenium.NoSuchElementException)
-                {
-                    return Car_Type;
-                }
+                 }
+                 catch (OpenQA.Selenium.NoSuchElementException)
+                 {
+                     return Car_Type;
+                 }
+                */
+
                 return Car_Type;
-            }
+             }
+
                 return Car_Type;
         }
 
@@ -264,7 +306,7 @@ namespace Autotrader_tracker
             {
 
             }
-
+            System.Threading.Thread.Sleep(250);
             IWebElement parentElement = driver.FindElement(By.Id("notice"));
             IWebElement childElement = parentElement.FindElement(By.XPath("/html/body/div/div[2]/div[3]/div[2]/button[2]"));
             childElement.Submit();
@@ -272,7 +314,7 @@ namespace Autotrader_tracker
             System.Threading.Thread.Sleep(1500);
 
             driver.SwitchTo().ParentFrame();
-            System.Threading.Thread.Sleep(1500);
+            System.Threading.Thread.Sleep(500);
 
        
 
@@ -296,22 +338,16 @@ namespace Autotrader_tracker
 
                 }
             }
-            gatherdata(driver);
+            //gatherdata(driver);
+            
 
-            Status_box();
-            IWebElement nextpage = driver.FindElement(By.XPath("html/body/div[3]/div[1]/main/article/div[2]/div[2]/a"));
-            IJavaScriptExecutor js = (IJavaScriptExecutor)driver;
-            js.ExecuteScript("arguments[0].scrollIntoView();", nextpage);// use javascript to scroll webrowser into view
-            nextpage.Click();
-            System.Threading.Thread.Sleep(1500);
-            gatherdata(driver);
+            for (int i = 0;i<6; i++)
+            {
+            movepagedown(driver,i);
 
-            IWebElement nextpage1 = driver.FindElement(By.XPath("html/body/div[3]/div[1]/main/article/div[2]/div[2]/a"));
-            //IJavaScriptExecutor js = (IJavaScriptExecutor)driver;
-            js.ExecuteScript("arguments[0].scrollIntoView();", nextpage);// use javascript to scroll webrowser into view
-            nextpage.Click();
-            System.Threading.Thread.Sleep(1500);
-            gatherdata(driver);
+            }
+
+            
 
             Status_box();
             driver.Quit();
