@@ -2,14 +2,15 @@
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
-
+using System.Text;
 using System.Linq;
-
+using System.Drawing;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Net;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Firefox;
+//using Selenium.JavascriptExecutor;
 
 using MySql.Data.MySqlClient;
 using OpenQA.Selenium.Internal;
@@ -22,6 +23,7 @@ using IronOcr;
 using System.Xml.Linq;
 using IronOcr.Exceptions;
 using System.Runtime.CompilerServices;
+using OpenQA.Selenium.Interactions;
 
 namespace Autotrader_tracker
 {
@@ -30,17 +32,17 @@ namespace Autotrader_tracker
     {
 
         bool Elementthere;
-        bool Elementthere1; 
-      
+        bool Elementthere1;
+
         public void richTextBox1_TextChanged(object sender, EventArgs e)
         {
-            
-            
+
+
         }
 
-        
-           
-        
+
+
+
 
         public Autotrader()
         {
@@ -60,9 +62,45 @@ namespace Autotrader_tracker
         }
         private void button1_Click(object sender, EventArgs e)
         {
-           
+
 
         }
+
+
+        private string gatherdata(IWebDriver driver)
+        {
+            string[,] CarDarray1 = new string[14, 8];
+            int Counter = 0;
+
+            for (int j = 0; j < 14; j++)
+            {
+                for (int k = 0; k < 8; k++)
+                {
+                    Counter = j + 1;
+                    string Counter1 = Counter.ToString();
+                    string[,] carclasstable1 = new string[8, 2]
+                     {
+                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/a","Xpath"},// Car model
+                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/p[1]","Xpath"},// Car Engine
+                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/p[2]","Xpath"},//Extra Detais
+                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/ul","Xpath"},// Car specification
+                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/div/p/span[5]","Xpath"},// Distance from entered postcode
+                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/div/p/span[1]","Xpath"},//Seller
+                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/div","Xpath"},//Price
+                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/figure/div/img","Xpath-Image"}, //Image
+                         };
+                    CarDarray1[j, k] = Cardetailsfunc(carclasstable1[k, 0], carclasstable1[k, 1], driver);
+                }
+            }
+            for (int j = 0; j < 14; j++)
+            {
+
+                SQLupdate(CarDarray1[j, 0], CarDarray1[j, 1], CarDarray1[j, 2], CarDarray1[j, 3], CarDarray1[j, 4], CarDarray1[j, 5], CarDarray1[j, 6]);
+
+            }
+            return null;
+        }
+
         private string SQLupdate(string Car_model, string Car_engine, string Extra_details, string Car_Spec, string Distance, string Seller, string Price )
 
         {
@@ -73,7 +111,7 @@ namespace Autotrader_tracker
             }
             else
             {
-                System.Threading.Thread.Sleep(1000);
+                System.Threading.Thread.Sleep(500);
                 string Milage= GetLine(Car_Spec, 3);
                 string Reg=GetLine(Car_Spec, 1);
                 string fuel_type=GetLine(Car_Spec, 7);
@@ -258,102 +296,22 @@ namespace Autotrader_tracker
 
                 }
             }
-            string[,] CarDarray1 = new string[14,8];
-            int Counter = 0;
-
-                for (int j = 0; j < 14; j++)
-                {
-                    for (int k = 0; k < 8; k++)
-                    {
-                        Counter = j + 1;
-                        string Counter1 = Counter.ToString();
-                        string[,] carclasstable1 = new string[8, 2]
-                        {
-                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/a","Xpath"},// Car model
-                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/p[1]","Xpath"},// Car Engine
-                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/p[2]","Xpath"},//Extra Detais
-                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/ul","Xpath"},// Car specification
-                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/div/p/span[5]","Xpath"},// Distance from entered postcode
-                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/div/p/span[1]","Xpath"},//Seller
-                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/div","Xpath"},//Price
-                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/figure/div/img","Xpath-Image"}, //Image
-                        };
-                        
-                    
-
-                        CarDarray1[j, k] = Cardetailsfunc(carclasstable1[k, 0], carclasstable1[k, 1], driver);
-                    }
-                }
-
-
-               
-                
-            
-     
-           for (int j = 0; j < 14; j++)
-            {
-               
-               
-
-                   
-                    
-                 SQLupdate(CarDarray1[j,0], CarDarray1[j, 1], CarDarray1[j, 2], CarDarray1[j, 3], CarDarray1[j, 4], CarDarray1[j, 5], CarDarray1[j, 6]);
-
-
-
-                
-            }
+            gatherdata(driver);
 
             Status_box();
             IWebElement nextpage = driver.FindElement(By.XPath("html/body/div[3]/div[1]/main/article/div[2]/div[2]/a"));
+            IJavaScriptExecutor js = (IJavaScriptExecutor)driver;
+            js.ExecuteScript("arguments[0].scrollIntoView();", nextpage);// use javascript to scroll webrowser into view
             nextpage.Click();
             System.Threading.Thread.Sleep(1500);
+            gatherdata(driver);
 
-            //string[,] CarDarray1 = new string[14, 8];
-            Counter = 0;
-
-            for (int j = 0; j < 14; j++)
-            {
-                for (int k = 0; k < 8; k++)
-                {
-                    Counter = j + 1;
-                    string Counter1 = Counter.ToString();
-                    string[,] carclasstable1 = new string[8, 2]
-                    {
-                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/a","Xpath"},// Car model
-                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/p[1]","Xpath"},// Car Engine
-                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/p[2]","Xpath"},//Extra Detais
-                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/ul","Xpath"},// Car specification
-                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/div/p/span[5]","Xpath"},// Distance from entered postcode
-                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/div/p/span[1]","Xpath"},//Seller
-                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/div","Xpath"},//Price
-                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/figure/div/img","Xpath-Image"}, //Image
-                    };
-
-
-
-                    CarDarray1[j, k] = Cardetailsfunc(carclasstable1[k, 0], carclasstable1[k, 1], driver);
-                }
-            }
-
-
-
-
-
-
-            for (int j = 0; j < 14; j++)
-            {
-
-
-
-
-
-                SQLupdate(CarDarray1[j, 0], CarDarray1[j, 1], CarDarray1[j, 2], CarDarray1[j, 3], CarDarray1[j, 4], CarDarray1[j, 5], CarDarray1[j, 6]);
-
-
-
-
-            }
+            IWebElement nextpage1 = driver.FindElement(By.XPath("html/body/div[3]/div[1]/main/article/div[2]/div[2]/a"));
+            //IJavaScriptExecutor js = (IJavaScriptExecutor)driver;
+            js.ExecuteScript("arguments[0].scrollIntoView();", nextpage);// use javascript to scroll webrowser into view
+            nextpage.Click();
+            System.Threading.Thread.Sleep(1500);
+            gatherdata(driver);
 
             Status_box();
             driver.Quit();
