@@ -24,6 +24,8 @@ using System.Xml.Linq;
 using IronOcr.Exceptions;
 using System.Runtime.CompilerServices;
 using OpenQA.Selenium.Interactions;
+using Google.Protobuf.Reflection;
+using Org.BouncyCastle.Ocsp;
 
 namespace Autotrader_tracker
 {
@@ -107,7 +109,13 @@ namespace Autotrader_tracker
                 return null;
           
         }
-        public string gatherdata(IWebDriver driver)
+
+        int test()
+        {
+            return 0;
+        }
+
+         string gatherdata(IWebDriver driver)
         {
             string[,] CarDarray1 = new string[14, 8];
             int Counter = 0;
@@ -141,7 +149,7 @@ namespace Autotrader_tracker
             return null;
         }
 
-        private string SQLupdate(string Car_model, string Car_engine, string Extra_details, string Car_Spec, string Distance, string Seller, string Price )
+         string SQLupdate(string Car_model, string Car_engine, string Extra_details, string Car_Spec, string Distance, string Seller, string Price )
 
         {
             if (Car_model == "" | Car_Spec == "" | Car_engine == "" | Extra_details == "" | Distance == "" | Seller == "" | Price == "")
@@ -353,27 +361,6 @@ namespace Autotrader_tracker
             driver.Quit();
         }
         
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-       
-
-
-        
-            
-           
         private void button3_Click(object sender, EventArgs e)
         {
             DialogResult dr = MessageBox.Show("Do you want to close?", "Confirm", MessageBoxButtons.YesNo);
@@ -387,6 +374,32 @@ namespace Autotrader_tracker
             }
         }
 
-       
+        private void listBox1_SelectedIndexChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void button1_Click_1(object sender, EventArgs e)
+        {
+            MySqlDataReader dataReader;
+            string connStr = "server=localhost;user=root;database=zoopla data;port=3306;password=Laptop96";
+            MySqlConnection conn = new MySqlConnection(connStr);
+            conn.Open();
+            string sql = "(SELECT `Car model`, `Seller` ,`Reg` ,`Milage`,COUNT(*) from  `autotrader`.`autotrader` GROUP By `Car model`, `Seller` ,`Reg`,`Milage`  HAVING COUNT(*) > 1)";
+            //sql += "+Price+";
+            MySqlCommand cmd = new MySqlCommand(sql, conn);
+            //MySqlDataReader rdr = cmd.ExecuteReader();
+            //int value = cmd.ExecuteNonQuery();
+            dataReader = cmd.ExecuteReader();
+          DataTable dt = new DataTable();
+            dt.Load(dataReader);
+            dataGridView1.DataSource = dt;
+            conn.Close();
+        }
+
+        private void dataGridView1_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        {
+
+        }
     }
 }
