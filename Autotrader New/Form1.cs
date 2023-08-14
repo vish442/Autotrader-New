@@ -401,5 +401,47 @@ namespace Autotrader_tracker
         {
 
         }
+
+        private void button4_Click(object sender, EventArgs e)
+        {
+            IWebDriver driver = new FirefoxDriver();
+            driver.Url = "https://www.autotrader.co.uk/";
+            Status.Text = "Running";
+            System.Threading.Thread.Sleep(1500);
+            try
+            {
+                driver.SwitchTo().Frame("sp_message_iframe_687971");
+
+            }
+            catch (OpenQA.Selenium.NoSuchFrameException)
+            {
+
+            }
+
+
+            try
+            {
+                driver.SwitchTo().Frame("sp_message_iframe_687972");
+
+            }
+            catch (OpenQA.Selenium.NoSuchFrameException)
+            {
+
+            }
+            System.Threading.Thread.Sleep(250);
+            IWebElement parentElement = driver.FindElement(By.Id("notice"));
+            IWebElement childElement = parentElement.FindElement(By.XPath("/html/body/div/div[2]/div[3]/div[2]/button[2]"));
+            childElement.Submit();
+
+            System.Threading.Thread.Sleep(1500);
+
+            driver.SwitchTo().ParentFrame();
+            System.Threading.Thread.Sleep(500);
+            IWebElement postcode = driver.FindElement(By.Id("postcode"));
+            postcode.SendKeys("ha8 0be");
+            IWebElement search = driver.FindElement(By.XPath("/html/body/div[3]/main/div/section[1]/div/div/div[1]/form/div[2]/div[2]/button"));
+            search.Submit();
+
+        }
     }
 }
