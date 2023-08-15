@@ -395,6 +395,7 @@ namespace Autotrader_tracker
             dt.Load(dataReader);
             dataGridView1.DataSource = dt;
             conn.Close();
+
         }
 
         private void dataGridView1_CellContentClick(object sender, DataGridViewCellEventArgs e)
@@ -441,6 +442,41 @@ namespace Autotrader_tracker
             postcode.SendKeys("ha8 0be");
             IWebElement search = driver.FindElement(By.XPath("/html/body/div[3]/main/div/section[1]/div/div/div[1]/form/div[2]/div[2]/button"));
             search.Submit();
+
+        }
+
+        private void button6_Click(object sender, EventArgs e)
+        {
+            DataGridView dtg= new DataGridView();
+            dtg = dataGridView1;
+           // dtg.A
+            dtg.AutoResizeRows();
+            int rowcount = dtg.ColumnCount;
+            List<String> list = new List<String>();
+            
+            for (int i = 0;i< dtg.ColumnCount; i++)
+            {
+                list.Add(dtg.CurrentRow.Cells[i].Value.ToString());
+            }
+            //myGrid.Items[0].Cells.Count
+            
+            
+                textBox1.Text = string.Join(Environment.NewLine, list);
+            
+        }
+
+        private void button5_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void textBox1_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void Status_TextChanged(object sender, EventArgs e)
+        {
 
         }
     }
