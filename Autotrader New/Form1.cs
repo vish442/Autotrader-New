@@ -10,6 +10,8 @@ using System.Windows.Forms;
 using System.Net;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Firefox;
+using Python.Runtime;
+
 //using Selenium.JavascriptExecutor;
 
 using MySql.Data.MySqlClient;
@@ -241,46 +243,6 @@ namespace Autotrader_tracker
             }
             if (Type == "Xpath-Image")
             {
-                /* try
-                 {
-                     var images = driver.FindElement(By.XPath(HTMLCLASSName));
-                     var ImageURl = images.GetAttribute("src");
-                     var ImageName = images.GetAttribute("alt");
-                     WebClient Downloader = new WebClient();
-                     Downloader.DownloadFile(ImageURl, "C:\\Users\\Vish\\OneDrive\\Documents\\Image Downloads\\" + ".jpg");
-
-                     var ocr = new IronTesseract();
-                     using (var Input = new OcrInput(@"C:\Users\Vish\OneDrive\Documents\Image Downloads\.jpg"))
-                     {
-                         try
-                         {
-                             Input.DeNoise();
-                             Input.Deskew();
-                             Input.FindTextRegion();
-                             OcrResult result = ocr.Read(Input);
-                             var Result = ocr.Read(Input);
-                             string LP = Result.Text;
-                             Downloader.Dispose();
-                         }
-                         catch (System.DivideByZeroException)
-                         {
-                             return Car_Type;
-                         }
-                         catch(IronOcr.Exceptions.IronOcrNativeException)
-
-                         { 
-                             return Car_Type;
-
-                         }
-
-                     }
-
-                 }
-                 catch (OpenQA.Selenium.NoSuchElementException)
-                 {
-                     return Car_Type;
-                 }
-                */
 
                 return Car_Type;
              }
@@ -478,6 +440,19 @@ namespace Autotrader_tracker
         private void Status_TextChanged(object sender, EventArgs e)
         {
 
+        }
+
+        private void button7_Click(object sender, EventArgs e)
+        {
+           Runtime.PythonDLL= @"C:\Users\Vish\AppData\Local\Programs\Python\Python38\python38.dll";
+
+            PythonEngine.Initialize();
+            using (Py.GIL())
+            {
+                
+                PythonEngine.Exec("import MySQLdb\r\nimport time\r\nfrom mysqlx import Row\r\nimport numpy as np\r\nimport random\r\nimport pandas as pd\r\nfrom matplotlib import pyplot as plt\r\nfrom collections import Counter\r\nfrom os.path import abspath, dirname, join\r\nimport MySQLdb as _mysql\r\nconn = MySQLdb.connect(host='localhost',port=3306,user='root', \r\n                     password='Laptop96', db='zoopla data') \r\ncur= conn.cursor()\r\nfor x in y1:\r\n    time.sleep(3)\r\n    x1 = str(\"`sw48-t000384`\")\r\n    cur.execute(f\"`autotrader`.`autotrader` (Fuel type) VALUES ('Hydrogen-test')\")\r\n    conn.commit()\r\nconn.close()    ");  
+                PythonEngine.Shutdown();                                         //your actual Python script content goes here...    
+            }
         }
     }
 }
