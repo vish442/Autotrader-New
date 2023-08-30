@@ -329,6 +329,7 @@ namespace Autotrader_tracker
             if (dr == DialogResult.Yes)
             {
                 this.Close();
+                //PythonEngine.Shutdown; 
             }
             else if (dr == DialogResult.No)
             {
@@ -444,14 +445,22 @@ namespace Autotrader_tracker
 
         private void button7_Click(object sender, EventArgs e)
         {
-           Runtime.PythonDLL= @"C:\Users\Vish\AppData\Local\Programs\Python\Python38\python38.dll";
-
-            PythonEngine.Initialize();
+           
+            if (!PythonEngine.IsInitialized)
+            {
+                Runtime.PythonDLL= @"C:\Users\Vish\AppData\Local\Programs\Python\Python38\python38.dll";
+                PythonEngine.Initialize();
+                PythonEngine.BeginAllowThreads();
+            }
+           
+            //var threadState = PythonEngine.BeginAllowThreads();
             using (Py.GIL())
             {
                 
-                PythonEngine.Exec("import MySQLdb\r\nimport time\r\nfrom mysqlx import Row\r\nimport numpy as np\r\nimport random\r\nimport pandas as pd\r\nfrom matplotlib import pyplot as plt\r\nfrom collections import Counter\r\nfrom os.path import abspath, dirname, join\r\nimport MySQLdb as _mysql\r\nconn = MySQLdb.connect(host='localhost',port=3306,user='root', \r\n                     password='Laptop96', db='zoopla data') \r\ncur= conn.cursor()\r\nfor x in y1:\r\n    time.sleep(3)\r\n    x1 = str(\"`sw48-t000384`\")\r\n    cur.execute(f\"`autotrader`.`autotrader` (Fuel type) VALUES ('Hydrogen-test')\")\r\n    conn.commit()\r\nconn.close()    ");  
-                PythonEngine.Shutdown();                                         //your actual Python script content goes here...    
+                PythonEngine.Exec("import MySQLdb\r\nimport time\r\nfrom mysqlx import Row\r\nimport numpy as np\r\nimport random\r\nimport pandas as pd\r\nfrom matplotlib import pyplot as plt\r\nfrom collections import Counter\r\nfrom os.path import abspath, dirname, join\r\nimport MySQLdb as _mysql\r\nconn = MySQLdb.connect(host='localhost',port=3306,user='root', password='Laptop96', db='zoopla data') \r\ncur= conn.cursor()\r\ntime.sleep(3)\r\ncur.execute(\"insert into `autotrader`.`autotrader` (`Fuel type`) VALUES ('Hydrogen-test')\")\r\nconn.commit()\r\nconn.close()");
+               // PythonEngine.EndAllowThreads(threadState);
+                //PythonEngine.Shutdown;           
+                //PythonEngine.EndAllowThreads();//your actual Python script content goes here...    
             }
         }
     }
