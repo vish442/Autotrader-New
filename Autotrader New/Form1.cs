@@ -454,7 +454,7 @@ namespace Autotrader_tracker
                 textBox1.Text = string.Join(Environment.NewLine, list);
                 textboxtext = textBox1.Text;
             //line_toread = textboxtext.Split(new string[] { "\r\n" }, StringSplitOptions.None);
-            line_toread = textboxtext.Replace("\r\n", ",");
+            line_toread = textboxtext.Replace("\r\n", ";");
             }
 
             private void button5_Click(object sender, EventArgs e)
