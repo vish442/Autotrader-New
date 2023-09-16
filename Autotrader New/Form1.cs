@@ -1,6 +1,4 @@
-﻿//using Selenium.JavascriptExecutor;
-
-using MySql.Data.MySqlClient;
+﻿using MySql.Data.MySqlClient;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Firefox;
 using Python.Runtime;
@@ -15,111 +13,119 @@ namespace Autotrader_tracker
 
     public partial class Autotrader : Form
     {
-
-        bool Elementthere;
-        bool Elementthere1;
-        string textboxtext;
-
-        public void richTextBox1_TextChanged(object sender, EventArgs e)
-        {
-
-
-        }
+        
+            bool Elementthere;
+            bool Elementthere1;
+            string line_toread;
+            string textboxtext;
 
 
 
 
 
-        public Autotrader()
-        {
-            InitializeComponent();
-            Status.Text = "Idle";
-        }
 
-        string Status_box(bool Running)
-        {
-            if (Running == false)
+            public void richTextBox1_TextChanged(object sender, EventArgs e)
             {
+
+
+            }
+
+
+
+
+
+            public Autotrader()
+            {
+                InitializeComponent();
                 Status.Text = "Idle";
-                return null;
-            }
-            else
-            {
-                Status.Text = "Running";
-                return null;
-            }
-        }
-        string GetLine(string text, int lineNo)
-        {
-            string[] lines = text.Replace("\r", "").Split('\n');
-            return lines.Length >= lineNo ? lines[lineNo - 1] : null;
-        }
-        private void button1_Click(object sender, EventArgs e)
-        {
-
-
-        }
-
-        private string movepagedown(IWebDriver driver, int i)
-        {
-
-            IWebElement nextpage;
-            if (i == 0)
-            {
-                nextpage = driver.FindElement(By.XPath("html/body/div[3]/div[1]/main/article/div[2]/div[2]/a"));
-            }
-            else if (i >= 5)
-            {
-                nextpage = driver.FindElement(By.XPath("html / body / div[3] / div[1] / main / article / div[2] / div[2] / a[3]"));
-
-
-
-            }
-            else if (i == 4)
-            {
-                nextpage = driver.FindElement(By.XPath("html / body / div[3] / div[1] / main / article / div[2] / div[2] / a[3]"));
-
-
-            }
-            else
-            {
-                nextpage = driver.FindElement(By.XPath("html/body/div[3]/div[1]/main/article/div[2]/div[2]/a[2]"));
-
+                //this.line=line;
+                //this.textboxtext = textboxtext;
             }
 
-            IJavaScriptExecutor js = (IJavaScriptExecutor)driver;
-            js.ExecuteScript("arguments[0].scrollIntoView();", nextpage);// use javascript to scroll webrowser into view
-            System.Threading.Thread.Sleep(400);
-            nextpage.Click();
-
-
-
-
-
-
-            gatherdata(driver);
-            return null;
-
-        }
-
-        int test()
-        {
-            return 0;
-        }
-
-        string gatherdata(IWebDriver driver)
-        {
-            string[,] CarDarray1 = new string[14, 8];
-            int Counter = 0;
-
-            for (int j = 0; j < 14; j++)
+            string Status_box(bool Running)
             {
-                for (int k = 0; k < 8; k++)
+                if (Running == false)
                 {
-                    Counter = j + 1;
-                    string Counter1 = Counter.ToString();
-                    string[,] carclasstable1 = new string[8, 2]
-                     {
+                    Status.Text = "Idle";
+                    return null;
+                }
+                else
+                {
+                    Status.Text = "Running";
+                    return null;
+                }
+            }
+            string GetLine(string text, int lineNo)
+            {
+                string[] lines = text.Replace("\r", "").Split('\n');
+                return lines.Length >= lineNo ? lines[lineNo - 1] : null;
+            }
+            private void button1_Click(object sender, EventArgs e)
+            {
+
+
+            }
+
+            private string movepagedown(IWebDriver driver, int i)
+            {
+
+                IWebElement nextpage;
+                if (i == 0)
+                {
+                    nextpage = driver.FindElement(By.XPath("html/body/div[3]/div[1]/main/article/div[2]/div[2]/a"));
+                }
+                else if (i >= 5)
+                {
+                    nextpage = driver.FindElement(By.XPath("html / body / div[3] / div[1] / main / article / div[2] / div[2] / a[3]"));
+
+
+
+                }
+                else if (i == 4)
+                {
+                    nextpage = driver.FindElement(By.XPath("html / body / div[3] / div[1] / main / article / div[2] / div[2] / a[3]"));
+
+
+                }
+                else
+                {
+                    nextpage = driver.FindElement(By.XPath("html/body/div[3]/div[1]/main/article/div[2]/div[2]/a[2]"));
+
+                }
+
+                IJavaScriptExecutor js = (IJavaScriptExecutor)driver;
+                js.ExecuteScript("arguments[0].scrollIntoView();", nextpage);// use javascript to scroll webrowser into view
+                System.Threading.Thread.Sleep(400);
+                nextpage.Click();
+
+
+
+
+
+
+                gatherdata(driver);
+                return null;
+
+            }
+
+            int test()
+            {
+                return 0;
+            }
+
+            string gatherdata(IWebDriver driver)
+            {
+                string[,] CarDarray1 = new string[14, 8];
+                int Counter = 0;
+
+                for (int j = 0; j < 14; j++)
+                {
+                    for (int k = 0; k < 8; k++)
+                    {
+                        Counter = j + 1;
+                        string Counter1 = Counter.ToString();
+                        string[,] carclasstable1 = new string[8, 2]
+                         {
                                                 { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/a","Xpath"},// Car model
                                                 { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/p[1]","Xpath"},// Car Engine
                                                 { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/p[2]","Xpath"},//Extra Detais
@@ -128,342 +134,346 @@ namespace Autotrader_tracker
                                                 { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/div/p/span[1]","Xpath"},//Seller
                                                 { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/div","Xpath"},//Price
                                                 { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/figure/div/img","Xpath-Image"}, //Image
-                         };
-                    CarDarray1[j, k] = Cardetailsfunc(carclasstable1[k, 0], carclasstable1[k, 1], driver);
+                             };
+                        CarDarray1[j, k] = Cardetailsfunc(carclasstable1[k, 0], carclasstable1[k, 1], driver);
+                    }
+                }
+                for (int j = 0; j < 14; j++)
+                {
+
+                    SQLupdate(CarDarray1[j, 0], CarDarray1[j, 1], CarDarray1[j, 2], CarDarray1[j, 3], CarDarray1[j, 4], CarDarray1[j, 5], CarDarray1[j, 6]);
+
+                }
+                return null;
+            }
+
+            string SQLupdate(string Car_model, string Car_engine, string Extra_details, string Car_Spec, string Distance, string Seller, string Price)
+
+            {
+                if (Car_model == "" | Car_Spec == "" | Car_engine == "" | Extra_details == "" | Distance == "" | Seller == "" | Price == "")
+                {
+
+                    return null;
+                }
+                else
+                {
+                    System.Threading.Thread.Sleep(500);
+                    string Milage = GetLine(Car_Spec, 3);
+                    string Reg = GetLine(Car_Spec, 1);
+                    string fuel_type = GetLine(Car_Spec, 7);
+                    string Tranmission = GetLine(Car_Spec, 6);
+                    string connStr = "server=localhost;user=root;database=zoopla data;port=3306;password=Laptop96";
+                    MySqlConnection conn = new MySqlConnection(connStr);
+                    conn.Open();
+                    DateTime myDateTime = DateTime.Now;
+                    Price = Price.Replace("Save", "");
+                    string sqlFormattedDate = myDateTime.ToString("yyyy-MM-dd HH:mm:ss.fff");
+                    string sql = "INSERT INTO `autotrader`.`autotrader` (`Time`, `Car model`, `Car engine`, `Car Details`, `Car Spec`, `Distance`, `Seller`, `Price`, `Milage`, `Reg`,`Fuel type`, `Tranmission`) VALUES ('" + sqlFormattedDate + "','" + Car_model + "', '" + Car_engine + "', '" + Extra_details + "', '" + Car_Spec + "', '" + Distance + "', '" + Seller + "', '" + Price + "' ,'" + Milage + "','" + Reg + "','" + fuel_type + "','" + Tranmission + "')";
+                    //sql += "+Price+";
+                    MySqlCommand cmd = new MySqlCommand(sql, conn);
+                    //MySqlDataReader rdr = cmd.ExecuteReader();
+                    int value = cmd.ExecuteNonQuery();
+                    conn.Close();
+                    return null;
+                    //create a function to check url?
                 }
             }
-            for (int j = 0; j < 14; j++)
+
+            public string Cardetailsfunc(string HTMLCLASSName, string Type, IWebDriver driver)
+
             {
-
-                SQLupdate(CarDarray1[j, 0], CarDarray1[j, 1], CarDarray1[j, 2], CarDarray1[j, 3], CarDarray1[j, 4], CarDarray1[j, 5], CarDarray1[j, 6]);
-
-            }
-            return null;
-        }
-
-        string SQLupdate(string Car_model, string Car_engine, string Extra_details, string Car_Spec, string Distance, string Seller, string Price)
-
-        {
-            if (Car_model == "" | Car_Spec == "" | Car_engine == "" | Extra_details == "" | Distance == "" | Seller == "" | Price == "")
-            {
-
-                return null;
-            }
-            else
-            {
-                System.Threading.Thread.Sleep(500);
-                string Milage = GetLine(Car_Spec, 3);
-                string Reg = GetLine(Car_Spec, 1);
-                string fuel_type = GetLine(Car_Spec, 7);
-                string Tranmission = GetLine(Car_Spec, 6);
-                string connStr = "server=localhost;user=root;database=zoopla data;port=3306;password=Laptop96";
-                MySqlConnection conn = new MySqlConnection(connStr);
-                conn.Open();
-                DateTime myDateTime = DateTime.Now;
-                Price = Price.Replace("Save", "");
-                string sqlFormattedDate = myDateTime.ToString("yyyy-MM-dd HH:mm:ss.fff");
-                string sql = "INSERT INTO `autotrader`.`autotrader` (`Time`, `Car model`, `Car engine`, `Car Details`, `Car Spec`, `Distance`, `Seller`, `Price`, `Milage`, `Reg`,`Fuel type`, `Tranmission`) VALUES ('" + sqlFormattedDate + "','" + Car_model + "', '" + Car_engine + "', '" + Extra_details + "', '" + Car_Spec + "', '" + Distance + "', '" + Seller + "', '" + Price + "' ,'" + Milage + "','" + Reg + "','" + fuel_type + "','" + Tranmission + "')";
-                //sql += "+Price+";
-                MySqlCommand cmd = new MySqlCommand(sql, conn);
-                //MySqlDataReader rdr = cmd.ExecuteReader();
-                int value = cmd.ExecuteNonQuery();
-                conn.Close();
-                return null;
-                //create a function to check url?
-            }
-        }
-
-        public string Cardetailsfunc(string HTMLCLASSName, string Type, IWebDriver driver)
-
-        {
-            string Car_Type = "";
-            //string Car_Type1 = "";
-            if (Type == "Class")
-            //string Car_Type;
-            {
-                for (int i = 0; i < 11; i++)
+                string Car_Type = "";
+                //string Car_Type1 = "";
+                if (Type == "Class")
+                //string Car_Type;
                 {
-                    try
+                    for (int i = 0; i < 11; i++)
                     {
+                        try
+                        {
 
 
-                        Car_Type = driver.FindElement(By.ClassName(HTMLCLASSName)).Text;
-                        Car_Type = Car_Type.Replace("'", "''");
+                            Car_Type = driver.FindElement(By.ClassName(HTMLCLASSName)).Text;
+                            Car_Type = Car_Type.Replace("'", "''");
 
 
-                        if (Car_Type != null)
+                            if (Car_Type != null)
+                            {
+                                return Car_Type;
+                            }
+
+                        }
+                        catch (OpenQA.Selenium.NoSuchElementException)
                         {
                             return Car_Type;
                         }
-
-                    }
-                    catch (OpenQA.Selenium.NoSuchElementException)
-                    {
-                        return Car_Type;
                     }
                 }
-            }
-            if (Type == "Xpath")
-            {
-
-                for (int i = 0; i < 11; i++)
+                if (Type == "Xpath")
                 {
-                    try
+
+                    for (int i = 0; i < 11; i++)
                     {
+                        try
+                        {
 
 
-                        Car_Type = driver.FindElement(By.XPath(HTMLCLASSName)).Text;
-                        Car_Type = Car_Type.Replace("'", "''");
+                            Car_Type = driver.FindElement(By.XPath(HTMLCLASSName)).Text;
+                            Car_Type = Car_Type.Replace("'", "''");
 
 
-                        if (Car_Type != null)
+                            if (Car_Type != null)
+                            {
+                                return Car_Type;
+                            }
+
+                        }
+                        catch (OpenQA.Selenium.NoSuchElementException)
                         {
                             return Car_Type;
                         }
+                    }
 
-                    }
-                    catch (OpenQA.Selenium.NoSuchElementException)
-                    {
-                        return Car_Type;
-                    }
+
+
                 }
+                if (Type == "Xpath-Image")
+                {
 
-
-
-            }
-            if (Type == "Xpath-Image")
-            {
+                    return Car_Type;
+                }
 
                 return Car_Type;
             }
 
-            return Car_Type;
-        }
-
-        private void button2_Click(object sender, EventArgs e)
-        {
-            Status_box(true);
-            IWebDriver driver = new FirefoxDriver();
-            driver.Url = "https://www.autotrader.co.uk/car-search?postcode=ha80be&year-to=2023&make=Kia&include-delivery-option=on&advertising-location=at_cars&page=1";
-            System.Threading.Thread.Sleep(1500);
-            try
+            private void button2_Click(object sender, EventArgs e)
             {
-                driver.SwitchTo().Frame("sp_message_iframe_687971");
-
-            }
-            catch (OpenQA.Selenium.NoSuchFrameException)
-            {
-
-            }
-
-
-            try
-            {
-                driver.SwitchTo().Frame("sp_message_iframe_687972");
-
-            }
-            catch (OpenQA.Selenium.NoSuchFrameException)
-            {
-
-            }
-            System.Threading.Thread.Sleep(250);
-            IWebElement parentElement = driver.FindElement(By.Id("notice"));
-            IWebElement childElement = parentElement.FindElement(By.XPath("/html/body/div/div[2]/div[3]/div[2]/button[2]"));
-            childElement.Submit();
-
-            System.Threading.Thread.Sleep(1500);
-
-            driver.SwitchTo().ParentFrame();
-            System.Threading.Thread.Sleep(500);
-
-
-
-            for (int i = 0; i < 11; i++)
-            {
+                Status_box(true);
+                IWebDriver driver = new FirefoxDriver();
+                driver.Url = "https://www.autotrader.co.uk/car-search?postcode=ha80be&year-to=2023&make=Kia&include-delivery-option=on&advertising-location=at_cars&page=1";
+                System.Threading.Thread.Sleep(1500);
                 try
                 {
-                    if (Elementthere == true)
+                    driver.SwitchTo().Frame("sp_message_iframe_687971");
+
+                }
+                catch (OpenQA.Selenium.NoSuchFrameException)
+                {
+
+                }
+
+
+                try
+                {
+                    driver.SwitchTo().Frame("sp_message_iframe_687972");
+
+                }
+                catch (OpenQA.Selenium.NoSuchFrameException)
+                {
+
+                }
+                System.Threading.Thread.Sleep(250);
+                IWebElement parentElement = driver.FindElement(By.Id("notice"));
+                IWebElement childElement = parentElement.FindElement(By.XPath("/html/body/div/div[2]/div[3]/div[2]/button[2]"));
+                childElement.Submit();
+
+                System.Threading.Thread.Sleep(1500);
+
+                driver.SwitchTo().ParentFrame();
+                System.Threading.Thread.Sleep(500);
+
+
+
+                for (int i = 0; i < 11; i++)
+                {
+                    try
                     {
-                        string Car_Type = driver.FindElement(By.ClassName("bhYWPt")).Text;
-
-
-                        if (Car_Type != null)
+                        if (Elementthere == true)
                         {
-                            break;
+                            string Car_Type = driver.FindElement(By.ClassName("bhYWPt")).Text;
+
+
+                            if (Car_Type != null)
+                            {
+                                break;
+                            }
                         }
                     }
+                    catch (OpenQA.Selenium.NoSuchElementException)
+                    {
+
+                    }
                 }
-                catch (OpenQA.Selenium.NoSuchElementException)
+                //gatherdata(driver);
+
+
+                for (int i = 0; i < 6; i++)
+                {
+                    movepagedown(driver, i);
+
+                }
+
+
+
+                Status_box(false);
+                driver.Quit();
+            }
+
+            private void button3_Click(object sender, EventArgs e)
+            {
+                DialogResult dr = MessageBox.Show("Do you want to close?", "Confirm", MessageBoxButtons.YesNo);
+                if (dr == DialogResult.Yes)
+                {
+                    this.Close();
+                    //PythonEngine.Shutdown; 
+                }
+                else if (dr == DialogResult.No)
                 {
 
                 }
             }
-            //gatherdata(driver);
 
-
-            for (int i = 0; i < 6; i++)
-            {
-                movepagedown(driver, i);
-
-            }
-
-
-
-            Status_box(false);
-            driver.Quit();
-        }
-
-        private void button3_Click(object sender, EventArgs e)
-        {
-            DialogResult dr = MessageBox.Show("Do you want to close?", "Confirm", MessageBoxButtons.YesNo);
-            if (dr == DialogResult.Yes)
-            {
-                this.Close();
-                //PythonEngine.Shutdown; 
-            }
-            else if (dr == DialogResult.No)
-            {
-
-            }
-        }
-
-        private void listBox1_SelectedIndexChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void button1_Click_1(object sender, EventArgs e)
-        {
-            MySqlDataReader dataReader;
-            string connStr = "server=localhost;user=root;database=zoopla data;port=3306;password=Laptop96";
-            MySqlConnection conn = new MySqlConnection(connStr);
-            conn.Open();
-            string sql = "(SELECT `Car model`, `Seller` ,`Reg` ,`Milage`,COUNT(*) from  `autotrader`.`autotrader` GROUP By `Car model`, `Seller` ,`Reg`,`Milage`  HAVING COUNT(*) > 1)";
-            //sql += "+Price+";
-            MySqlCommand cmd = new MySqlCommand(sql, conn);
-            //MySqlDataReader rdr = cmd.ExecuteReader();
-            //int value = cmd.ExecuteNonQuery();
-            dataReader = cmd.ExecuteReader();
-            DataTable dt = new DataTable();
-            dt.Load(dataReader);
-            dataGridView1.DataSource = dt;
-            conn.Close();
-
-        }
-
-        private void dataGridView1_CellContentClick(object sender, DataGridViewCellEventArgs e)
-        {
-
-        }
-
-        private void button4_Click(object sender, EventArgs e)
-        {
-            IWebDriver driver = new FirefoxDriver();
-            driver.Url = "https://www.autotrader.co.uk/";
-            Status_box(true);
-            System.Threading.Thread.Sleep(1500);
-            try
-            {
-                driver.SwitchTo().Frame("sp_message_iframe_687971");
-
-            }
-            catch (OpenQA.Selenium.NoSuchFrameException)
+            private void listBox1_SelectedIndexChanged(object sender, EventArgs e)
             {
 
             }
 
-
-            try
+            private void button1_Click_1(object sender, EventArgs e)
             {
-                driver.SwitchTo().Frame("sp_message_iframe_687972");
+                MySqlDataReader dataReader;
+                string connStr = "server=localhost;user=root;database=zoopla data;port=3306;password=Laptop96";
+                MySqlConnection conn = new MySqlConnection(connStr);
+                conn.Open();
+                string sql = "(SELECT `Car model`, `Seller` ,`Reg` ,`Milage`,COUNT(*) from  `autotrader`.`autotrader` GROUP By `Car model`, `Seller` ,`Reg`,`Milage`  HAVING COUNT(*) > 1)";
+                //sql += "+Price+";
+                MySqlCommand cmd = new MySqlCommand(sql, conn);
+                //MySqlDataReader rdr = cmd.ExecuteReader();
+                //int value = cmd.ExecuteNonQuery();
+                dataReader = cmd.ExecuteReader();
+                DataTable dt = new DataTable();
+                dt.Load(dataReader);
+                dataGridView1.DataSource = dt;
+                conn.Close();
 
             }
-            catch (OpenQA.Selenium.NoSuchFrameException)
+
+            private void dataGridView1_CellContentClick(object sender, DataGridViewCellEventArgs e)
             {
 
             }
-            System.Threading.Thread.Sleep(250);
-            IWebElement parentElement = driver.FindElement(By.Id("notice"));
-            IWebElement childElement = parentElement.FindElement(By.XPath("/html/body/div/div[2]/div[3]/div[2]/button[2]"));
-            childElement.Submit();
 
-            System.Threading.Thread.Sleep(1500);
-
-            driver.SwitchTo().ParentFrame();
-            System.Threading.Thread.Sleep(500);
-            IWebElement postcode = driver.FindElement(By.Id("postcode"));
-            postcode.SendKeys("ha8 0be");
-            IWebElement search = driver.FindElement(By.XPath("/html/body/div[3]/main/div/section[1]/div/div/div[1]/form/div[2]/div[2]/button"));
-            search.Submit();
-
-        }
-
-        public string Python_view()
-        {
-            if (!PythonEngine.IsInitialized)
+            private void button4_Click(object sender, EventArgs e)
             {
-                Runtime.PythonDLL = @"C:\Users\Vish\AppData\Local\Programs\Python\Python38\python38.dll";
-                PythonEngine.Initialize();
-                PythonEngine.BeginAllowThreads();
+                IWebDriver driver = new FirefoxDriver();
+                driver.Url = "https://www.autotrader.co.uk/";
+                Status_box(true);
+                System.Threading.Thread.Sleep(1500);
+                try
+                {
+                    driver.SwitchTo().Frame("sp_message_iframe_687971");
+
+                }
+                catch (OpenQA.Selenium.NoSuchFrameException)
+                {
+
+                }
+
+
+                try
+                {
+                    driver.SwitchTo().Frame("sp_message_iframe_687972");
+
+                }
+                catch (OpenQA.Selenium.NoSuchFrameException)
+                {
+
+                }
+                System.Threading.Thread.Sleep(250);
+                IWebElement parentElement = driver.FindElement(By.Id("notice"));
+                IWebElement childElement = parentElement.FindElement(By.XPath("/html/body/div/div[2]/div[3]/div[2]/button[2]"));
+                childElement.Submit();
+
+                System.Threading.Thread.Sleep(1500);
+
+                driver.SwitchTo().ParentFrame();
+                System.Threading.Thread.Sleep(500);
+                IWebElement postcode = driver.FindElement(By.Id("postcode"));
+                postcode.SendKeys("ha8 0be");
+                IWebElement search = driver.FindElement(By.XPath("/html/body/div[3]/main/div/section[1]/div/div/div[1]/form/div[2]/div[2]/button"));
+                search.Submit();
+
             }
-            string passover = "Im from c#";
-            
-            //var threadState = PythonEngine.BeginAllowThreads();
-            using (Py.GIL())
+
+            public string Python_view()
+            {
+                if (!PythonEngine.IsInitialized)
+                {
+                    Runtime.PythonDLL = @"C:\Users\Vish\AppData\Local\Programs\Python\Python38\python38.dll";
+                    PythonEngine.Initialize();
+                    PythonEngine.BeginAllowThreads();
+                }
+                string passover = "Im from c#";
+
+                //var threadState = PythonEngine.BeginAllowThreads();
+                using (Py.GIL())
+                {
+
+                   // PythonEngine.Exec("import MySQLdb\r\nimport sys\r\nimport time\r\nfrom mysqlx import Row\r\nimport numpy as np\r\nimport random\r\nimport pandas as pd\r\nfrom matplotlib import pyplot as plt\r\nfrom collections import Counter\r\nfrom os.path import abspath, dirname, join\r\nimport MySQLdb as _mysql\r\nconn = MySQLdb.connect(host='localhost',port=3306,user='root', password='Laptop96', db='zoopla data')\r\ncur= conn.cursor()\r\ntime.sleep(3)\r\nSQLselected_data= \" "+ line_toread + "\"\r\ncur.execute(\"SELECT `Car model`, `Seller` ,`Reg` ,`Milage`,COUNT(*) from  `autotrader`.`autotrader` GROUP By `Car model`, `Seller` ,`Reg`,`Milage`  HAVING COUNT(*) > 1\")\r\n#conn.commit()\r\nr=cur.fetchall()\r\n#r.fetch_row()\r\n#(('3','2','0'),)\r\nconn.close()\r\n");
+                    PythonEngine.Exec("from tkinter import *\r\nfrom tkinter import messagebox\r\n  \r\n     \r\n# object of TK()\r\nmain = Tk()\r\n \r\n# function to use the\r\n# askquestion() function\r\ndef Submit():\r\n    messagebox.askquestion(\"" + textboxtext + "\",\r\n                           \"Do you want to Submit\")\r\n     \r\n# setting geometry of window\r\n# instance\r\nmain.geometry(\"100x100\")\r\n \r\n# creating Window\r\nB1 = Button(main, text = \"Submit\", command = Submit)\r\n \r\n# Button positioning\r\nB1.pack()  \r\n \r\n# infinite loop till close\r\nmain.mainloop() ");
+                    //PythonEngine.Shutdown;           
+                    //PythonEngine.EndAllowThreads();//your actual Python script content goes here...    
+                }
+                return null;
+            }
+            public void button7_Click(object sender, EventArgs e)
+            {
+                Status_box(true);
+                if (Status.Text == "Running")
+                {
+                    Python_view();
+
+                }
+                Status_box(false);
+            }
+            private void button6_Click(object sender, EventArgs e)
+            {
+                DataGridView dtg = new DataGridView();
+                dtg = dataGridView1;
+                // dtg.A
+                dtg.AutoResizeRows();
+                int rowcount = dtg.ColumnCount;
+                List<String> list = new List<String>();
+
+                for (int i = 0; i < dtg.ColumnCount; i++)
+                {
+                    list.Add(dtg.CurrentRow.Cells[i].Value.ToString());
+                }
+                //myGrid.Items[0].Cells.Count
+
+
+                textBox1.Text = string.Join(Environment.NewLine, list);
+                textboxtext = textBox1.Text;
+            //line_toread = textboxtext.Split(new string[] { "\r\n" }, StringSplitOptions.None);
+            line_toread = textboxtext.Replace("\r\n", ",");
+            }
+
+            private void button5_Click(object sender, EventArgs e)
             {
 
-                //PythonEngine.Exec("import MySQLdb\r\nimport time\r\nfrom mysqlx import Row\r\nimport numpy as np\r\nimport random\r\nimport pandas as pd\r\nfrom matplotlib import pyplot as plt\r\nfrom collections import Counter\r\nfrom os.path import abspath, dirname, join\r\nimport MySQLdb as _mysql\r\nconn = MySQLdb.connect(host='localhost',port=3306,user='root', password='Laptop96', db='zoopla data') \r\ncur= conn.cursor()\r\ntime.sleep(3)\r\ncur.execute(\"insert into `autotrader`.`autotrader` (`Fuel type`) VALUES ('Hydrogen-test')\")\r\nconn.commit()\r\nconn.close()");
-                PythonEngine.Exec("from tkinter import *\r\nfrom tkinter import messagebox\r\n  \r\n     \r\n# object of TK()\r\nmain = Tk()\r\n \r\n# function to use the\r\n# askquestion() function\r\ndef Submit():\r\n    messagebox.askquestion(\"" + textboxtext + "\",\r\n                           \"Do you want to Submit\")\r\n     \r\n# setting geometry of window\r\n# instance\r\nmain.geometry(\"100x100\")\r\n \r\n# creating Window\r\nB1 = Button(main, text = \"Submit\", command = Submit)\r\n \r\n# Button positioning\r\nB1.pack()  \r\n \r\n# infinite loop till close\r\nmain.mainloop() ");
-                //PythonEngine.Shutdown;           
-                //PythonEngine.EndAllowThreads();//your actual Python script content goes here...    
             }
-            return null;
-        }
-        private void button7_Click(object sender, EventArgs e)
-        {
-            Status_box(true);
-            if (Status.Text == "Running")
+
+            private void textBox1_TextChanged(object sender, EventArgs e)
             {
-                Python_view();
-               
-            }
-            Status_box(false);
-        }
-        private void button6_Click(object sender, EventArgs e)
-        {
-            DataGridView dtg = new DataGridView();
-            dtg = dataGridView1;
-            // dtg.A
-            dtg.AutoResizeRows();
-            int rowcount = dtg.ColumnCount;
-            List<String> list = new List<String>();
 
-            for (int i = 0; i < dtg.ColumnCount; i++)
+            }
+
+            private void Status_TextChanged(object sender, EventArgs e)
             {
-                list.Add(dtg.CurrentRow.Cells[i].Value.ToString());
+
             }
-            //myGrid.Items[0].Cells.Count
+        
 
 
-            textBox1.Text = string.Join(Environment.NewLine, list);
-            textboxtext = textBox1.Text;
-        }
-       
-        private void button5_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void textBox1_TextChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void Status_TextChanged(object sender, EventArgs e)
-        {
-
-        }
-
-
+    
     }
 }
