@@ -8,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Windows.Forms;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 namespace Autotrader_tracker
 {
@@ -17,6 +18,7 @@ namespace Autotrader_tracker
 
         bool Elementthere;
         bool Elementthere1;
+        string textboxtext;
 
         public void richTextBox1_TextChanged(object sender, EventArgs e)
         {
@@ -404,13 +406,14 @@ namespace Autotrader_tracker
                 PythonEngine.Initialize();
                 PythonEngine.BeginAllowThreads();
             }
-
+            string passover = "Im from c#";
+            
             //var threadState = PythonEngine.BeginAllowThreads();
             using (Py.GIL())
             {
 
-                PythonEngine.Exec("import MySQLdb\r\nimport time\r\nfrom mysqlx import Row\r\nimport numpy as np\r\nimport random\r\nimport pandas as pd\r\nfrom matplotlib import pyplot as plt\r\nfrom collections import Counter\r\nfrom os.path import abspath, dirname, join\r\nimport MySQLdb as _mysql\r\nconn = MySQLdb.connect(host='localhost',port=3306,user='root', password='Laptop96', db='zoopla data') \r\ncur= conn.cursor()\r\ntime.sleep(3)\r\ncur.execute(\"insert into `autotrader`.`autotrader` (`Fuel type`) VALUES ('Hydrogen-test')\")\r\nconn.commit()\r\nconn.close()");
-                // PythonEngine.EndAllowThreads(threadState);
+                //PythonEngine.Exec("import MySQLdb\r\nimport time\r\nfrom mysqlx import Row\r\nimport numpy as np\r\nimport random\r\nimport pandas as pd\r\nfrom matplotlib import pyplot as plt\r\nfrom collections import Counter\r\nfrom os.path import abspath, dirname, join\r\nimport MySQLdb as _mysql\r\nconn = MySQLdb.connect(host='localhost',port=3306,user='root', password='Laptop96', db='zoopla data') \r\ncur= conn.cursor()\r\ntime.sleep(3)\r\ncur.execute(\"insert into `autotrader`.`autotrader` (`Fuel type`) VALUES ('Hydrogen-test')\")\r\nconn.commit()\r\nconn.close()");
+                PythonEngine.Exec("from tkinter import *\r\nfrom tkinter import messagebox\r\n  \r\n     \r\n# object of TK()\r\nmain = Tk()\r\n \r\n# function to use the\r\n# askquestion() function\r\ndef Submit():\r\n    messagebox.askquestion(\"" + textboxtext + "\",\r\n                           \"Do you want to Submit\")\r\n     \r\n# setting geometry of window\r\n# instance\r\nmain.geometry(\"100x100\")\r\n \r\n# creating Window\r\nB1 = Button(main, text = \"Submit\", command = Submit)\r\n \r\n# Button positioning\r\nB1.pack()  \r\n \r\n# infinite loop till close\r\nmain.mainloop() ");
                 //PythonEngine.Shutdown;           
                 //PythonEngine.EndAllowThreads();//your actual Python script content goes here...    
             }
@@ -443,9 +446,9 @@ namespace Autotrader_tracker
 
 
             textBox1.Text = string.Join(Environment.NewLine, list);
-
+            textboxtext = textBox1.Text;
         }
-
+       
         private void button5_Click(object sender, EventArgs e)
         {
 
