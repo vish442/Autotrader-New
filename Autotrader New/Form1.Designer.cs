@@ -43,9 +43,9 @@
             // 
             // button2
             // 
-            this.button2.Location = new System.Drawing.Point(300, 63);
+            this.button2.Location = new System.Drawing.Point(234, 63);
             this.button2.Name = "button2";
-            this.button2.Size = new System.Drawing.Size(189, 74);
+            this.button2.Size = new System.Drawing.Size(166, 62);
             this.button2.TabIndex = 0;
             this.button2.Text = "AutoRun";
             this.button2.UseVisualStyleBackColor = true;
@@ -53,7 +53,7 @@
             // 
             // button3
             // 
-            this.button3.Location = new System.Drawing.Point(286, 282);
+            this.button3.Location = new System.Drawing.Point(220, 165);
             this.button3.Name = "button3";
             this.button3.Size = new System.Drawing.Size(219, 83);
             this.button3.TabIndex = 1;
@@ -63,9 +63,9 @@
             // 
             // Status
             // 
-            this.Status.Location = new System.Drawing.Point(1014, 29);
+            this.Status.Location = new System.Drawing.Point(1130, 63);
             this.Status.Name = "Status";
-            this.Status.Size = new System.Drawing.Size(477, 96);
+            this.Status.Size = new System.Drawing.Size(115, 37);
             this.Status.TabIndex = 9;
             this.Status.Text = "";
             this.Status.TextChanged += new System.EventHandler(this.Status_TextChanged);
@@ -94,9 +94,9 @@
             // 
             // button4
             // 
-            this.button4.Location = new System.Drawing.Point(39, 165);
+            this.button4.Location = new System.Drawing.Point(29, 165);
             this.button4.Name = "button4";
-            this.button4.Size = new System.Drawing.Size(123, 46);
+            this.button4.Size = new System.Drawing.Size(151, 46);
             this.button4.TabIndex = 6;
             this.button4.Text = "Mainpage";
             this.button4.UseVisualStyleBackColor = true;
@@ -104,9 +104,9 @@
             // 
             // button5
             // 
-            this.button5.Location = new System.Drawing.Point(53, 296);
+            this.button5.Location = new System.Drawing.Point(29, 266);
             this.button5.Name = "button5";
-            this.button5.Size = new System.Drawing.Size(127, 59);
+            this.button5.Size = new System.Drawing.Size(151, 59);
             this.button5.TabIndex = 7;
             this.button5.Text = "button5";
             this.button5.UseVisualStyleBackColor = true;
@@ -116,9 +116,9 @@
             // 
             this.button6.BackColor = System.Drawing.Color.Silver;
             this.button6.DialogResult = System.Windows.Forms.DialogResult.No;
-            this.button6.Location = new System.Drawing.Point(143, 413);
+            this.button6.Location = new System.Drawing.Point(29, 361);
             this.button6.Name = "button6";
-            this.button6.Size = new System.Drawing.Size(174, 78);
+            this.button6.Size = new System.Drawing.Size(151, 58);
             this.button6.TabIndex = 8;
             this.button6.Text = "button6";
             this.button6.UseVisualStyleBackColor = false;
@@ -135,7 +135,7 @@
             // 
             // button7
             // 
-            this.button7.Location = new System.Drawing.Point(414, 427);
+            this.button7.Location = new System.Drawing.Point(47, 440);
             this.button7.Name = "button7";
             this.button7.Size = new System.Drawing.Size(101, 89);
             this.button7.TabIndex = 11;
