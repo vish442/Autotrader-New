@@ -431,7 +431,25 @@ namespace Autotrader_tracker
                 Status_box(true);
                 if (Status.Text == "Running")
                 {
-                    Python_view();
+                DataGridView dtg = new DataGridView();
+                dtg = dataGridView1;
+                // dtg.A
+                dtg.AutoResizeRows();
+                int rowcount = dtg.ColumnCount;
+                List<String> list = new List<String>();
+
+                for (int i = 0; i < dtg.ColumnCount; i++)
+                {
+                    list.Add(dtg.CurrentRow.Cells[i].Value.ToString());
+                }
+                //myGrid.Items[0].Cells.Count
+
+
+                textBox1.Text = string.Join(Environment.NewLine, list);
+                textboxtext = textBox1.Text;
+                //line_toread = textboxtext.Split(new string[] { "\r\n" }, StringSplitOptions.None);
+                line_toread = textboxtext.Replace("\r\n", ";");
+                Python_view();
 
                 }
                 Status_box(false);
