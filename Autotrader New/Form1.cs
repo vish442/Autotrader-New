@@ -1,11 +1,14 @@
 ﻿using MySql.Data.MySqlClient;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Firefox;
+using OpenQA.Selenium.Support.UI;
 using Python.Runtime;
 using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Windows.Forms;
+using SeleniumExtras.WaitHelpers;
+
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 namespace Autotrader_tracker
@@ -251,31 +254,38 @@ namespace Autotrader_tracker
                 Status_box(true);
                 IWebDriver driver = new FirefoxDriver();
                 driver.Url = "https://www.autotrader.co.uk/car-search?postcode=ha80be&year-to=2023&make=Kia&include-delivery-option=on&advertising-location=at_cars&page=1";
-                System.Threading.Thread.Sleep(1500);
-                try
-                {
-                    driver.SwitchTo().Frame("sp_message_iframe_687971");
+                WebDriverWait wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
+            wait.Until(ExpectedConditions.FrameToBeAvailableAndSwitchToIt("sp_message_iframe_908484"));
+           // try
+               // {
+                // driver.SwitchTo().Frame("sp_message_iframe_687971");
+              //  wait.Until(ExpectedConditions.FrameToBeAvailableAndSwitchToIt("sp_message_iframe_908484"));
 
-                }
+           // }
+              //  catch (OpenQA.Selenium.NoSuchFrameException)
+              //  {
+
+              //  }
+
+            IWebElement noticeElement = null;
+            try
+                {
+                //driver.SwitchTo().Frame("sp_message_iframe_687972");
+                noticeElement = wait.Until(ExpectedConditions.ElementIsVisible(By.Id("notice")));
+            }
                 catch (OpenQA.Selenium.NoSuchFrameException)
                 {
 
                 }
-
-
-                try
-                {
-                    driver.SwitchTo().Frame("sp_message_iframe_687972");
-
-                }
-                catch (OpenQA.Selenium.NoSuchFrameException)
-                {
-
-                }
-                System.Threading.Thread.Sleep(250);
-                IWebElement parentElement = driver.FindElement(By.Id("notice"));
-                IWebElement childElement = parentElement.FindElement(By.XPath("/html/body/div/div[2]/div[3]/div[2]/button[2]"));
-                childElement.Submit();
+            if (noticeElement != null)
+            {
+                IWebElement childElement = noticeElement.FindElement(By.XPath("/html/body/div/div[2]/div[3]/div[2]/button[2]"));
+                childElement.Click();
+            }
+           // System.Threading.Thread.Sleep(1000);
+               // IWebElement parentElement = driver.FindElement(By.Id("notice"));
+                //IWebElement childElement = parentElement.FindElement(By.XPath("/html/body/div/div[2]/div[3]/div[2]/button[2]"));
+               //childElement.Submit();
 
                 System.Threading.Thread.Sleep(1500);
 
