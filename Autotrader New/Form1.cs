@@ -10,6 +10,8 @@ using System.Windows.Forms;
 using SeleniumExtras.WaitHelpers;
 
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.Tab;
+using System.Xml.Linq;
 
 namespace Autotrader_tracker
 {
@@ -71,42 +73,46 @@ namespace Autotrader_tracker
 
             private string movepagedown(IWebDriver driver, int i)
             {
+            By nextpageLocator;
 
-                IWebElement nextpage;
-                if (i == 0)
-                {
-                    nextpage = driver.FindElement(By.XPath("html/body/div[3]/div[1]/main/article/div[2]/div[2]/a"));
-                }
-                else if (i >= 5)
-                {
-                    nextpage = driver.FindElement(By.XPath("html / body / div[3] / div[1] / main / article / div[2] / div[2] / a[3]"));
+            if (i == 0)
+            {
+               // nextpageLocator = By.XPath("html/body/div[3]/div[1]/main/article/div[2]/div[2]/a");
+                nextpageLocator = By.XPath("/ html / body / div / div[1] / main / article / div[2] / div[2] / a");
+               // / html / body / div / div[1] / main / article / div[2] / div[2] / a
+            }
+            else if (i >= 5)
+            {
+                nextpageLocator = By.XPath("/html/body/div/div[1]/main/article/div[2]/div[2]/a[3]");
+            }
+            else if (i == 4)
+            {
+                nextpageLocator = By.XPath("/html/body/div/div[1]/main/article/div[2]/div[2]/a[3]");
+            }
+            else
+            {
+                nextpageLocator = By.XPath("/html/body/div/div[1]/main/article/div[2]/div[2]/a[2]");
+            }
+
+            // Find the element
+            IWebElement nextpage = driver.FindElement(nextpageLocator);
+
+            // Scroll to the element using JavaScript
+            IJavaScriptExecutor js = (IJavaScriptExecutor)driver;
+            js.ExecuteScript("arguments[0].scrollIntoView({ block: 'start' });", nextpage);
+            // Wait after scrolling for a certain amount of time
+            
+            WebDriverWait clickableWait = new WebDriverWait(driver, TimeSpan.FromSeconds(20));
+            IWebElement clickableElement = clickableWait.Until(ExpectedConditions.ElementToBeClickable(nextpage));
+            System.Threading.Thread.Sleep(1000); // Adjust the time as needed
+            // Click the element
+            nextpage.Click();
 
 
 
-                }
-                else if (i == 4)
-                {
-                    nextpage = driver.FindElement(By.XPath("html / body / div[3] / div[1] / main / article / div[2] / div[2] / a[3]"));
 
 
-                }
-                else
-                {
-                    nextpage = driver.FindElement(By.XPath("html/body/div[3]/div[1]/main/article/div[2]/div[2]/a[2]"));
-
-                }
-
-                IJavaScriptExecutor js = (IJavaScriptExecutor)driver;
-                js.ExecuteScript("arguments[0].scrollIntoView();", nextpage);// use javascript to scroll webrowser into view
-                System.Threading.Thread.Sleep(400);
-                nextpage.Click();
-
-
-
-
-
-
-                gatherdata(driver);
+            gatherdata(driver);
                 return null;
 
             }
@@ -255,21 +261,14 @@ namespace Autotrader_tracker
                 IWebDriver driver = new FirefoxDriver();
                 driver.Url = "https://www.autotrader.co.uk/car-search?postcode=ha80be&year-to=2023&make=Kia&include-delivery-option=on&advertising-location=at_cars&page=1";
                 WebDriverWait wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
-            wait.Until(ExpectedConditions.FrameToBeAvailableAndSwitchToIt("sp_message_iframe_908484"));
-           // try
-               // {
-                // driver.SwitchTo().Frame("sp_message_iframe_687971");
-              //  wait.Until(ExpectedConditions.FrameToBeAvailableAndSwitchToIt("sp_message_iframe_908484"));
-
-           // }
-              //  catch (OpenQA.Selenium.NoSuchFrameException)
-              //  {
-
-              //  }
+            //wait.Until(ExpectedConditions.FrameToBeAvailableAndSwitchToIt("sp_message_iframe_908484"));
+           // wait.Until(ExpectedConditions.FrameToBeAvailableAndSwitchToIt(By.XPath("//iframe[contains(@name, 'sp_message_iframe')]")));
+            wait.Until(ExpectedConditions.FrameToBeAvailableAndSwitchToIt(By.XPath("//iframe[contains(@id, 'sp_message_iframe')]")));
 
             IWebElement noticeElement = null;
             try
                 {
+                System.Threading.Thread.Sleep(1500);
                 //driver.SwitchTo().Frame("sp_message_iframe_687972");
                 noticeElement = wait.Until(ExpectedConditions.ElementIsVisible(By.Id("notice")));
             }
@@ -279,7 +278,8 @@ namespace Autotrader_tracker
                 }
             if (noticeElement != null)
             {
-                IWebElement childElement = noticeElement.FindElement(By.XPath("/html/body/div/div[2]/div[3]/div[2]/button[2]"));
+                IWebElement childElement = noticeElement.FindElement(By.XPath("/html/body/div/div[2]/div[4]/button[2]"));
+               // / html / body / div / div[2] / div[4] / button[2]
                 childElement.Click();
             }
            // System.Threading.Thread.Sleep(1000);
@@ -291,10 +291,27 @@ namespace Autotrader_tracker
 
                 driver.SwitchTo().ParentFrame();
                 System.Threading.Thread.Sleep(500);
+           // IList<IWebElement> iframes = driver.FindElements(By.TagName("iframe"));
+           // if (iframes.Count > 0)
+         //   {
+          //      Console.WriteLine("There are iframes on the page.");
+          //      foreach (var iframe in iframes)
+           //     {
+                    // Perform actions with the iframe if needed
+             //       Console.WriteLine("Found iframe: " + iframe.GetAttribute("src"));
+             //       IWebElement childElement = noticeElement.FindElement(By.Id("//*[@id=\"button\"]"));
+             //       childElement.Click();
+             //       System.Threading.Thread.Sleep(1500);
 
-
-
-                for (int i = 0; i < 11; i++)
+            //        driver.SwitchTo().ParentFrame();
+             //   }
+       //     }
+          //  else
+         //   {
+          //      Console.WriteLine("No iframes found on the page.");
+         //   }
+           //*
+            for (int i = 0; i < 11; i++)
                 {
                     try
                     {
@@ -399,11 +416,27 @@ namespace Autotrader_tracker
 
                 }
                 System.Threading.Thread.Sleep(250);
-                IWebElement parentElement = driver.FindElement(By.Id("notice"));
-                IWebElement childElement = parentElement.FindElement(By.XPath("/html/body/div/div[2]/div[3]/div[2]/button[2]"));
-                childElement.Submit();
+            WebDriverWait wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
+            //wait.Until(ExpectedConditions.FrameToBeAvailableAndSwitchToIt("sp_message_iframe_908484"));
+            // wait.Until(ExpectedConditions.FrameToBeAvailableAndSwitchToIt(By.XPath("//iframe[contains(@name, 'sp_message_iframe')]")));
+            wait.Until(ExpectedConditions.FrameToBeAvailableAndSwitchToIt(By.XPath("//iframe[contains(@id, 'sp_message_iframe')]")));
 
-                System.Threading.Thread.Sleep(1500);
+            IWebElement noticeElement = null;
+            try
+            {
+                //driver.SwitchTo().Frame("sp_message_iframe_687972");
+                noticeElement = wait.Until(ExpectedConditions.ElementIsVisible(By.Id("notice")));
+            }
+            catch (OpenQA.Selenium.NoSuchFrameException)
+            {
+
+            }
+            if (noticeElement != null)
+            {
+                IWebElement childElement = noticeElement.FindElement(By.XPath("/html/body/div/div[2]/div[3]/div[2]/button[2]"));
+                childElement.Click();
+            }
+            System.Threading.Thread.Sleep(1500);
 
                 driver.SwitchTo().ParentFrame();
                 System.Threading.Thread.Sleep(500);
