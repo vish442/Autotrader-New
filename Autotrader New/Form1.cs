@@ -12,6 +12,7 @@ using SeleniumExtras.WaitHelpers;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.Tab;
 using System.Xml.Linq;
+using static System.Collections.Specialized.BitVector32;
 
 namespace Autotrader_tracker
 {
@@ -135,18 +136,19 @@ namespace Autotrader_tracker
                         string Counter1 = Counter.ToString();
                         string[,] carclasstable1 = new string[8, 2]
                          {
-                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/a","Xpath"},// Car model
-                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/p[1]","Xpath"},// Car Engine
-                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/p[2]","Xpath"},//Extra Detais
-                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/ul","Xpath"},// Car specification
-                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/div/p/span[5]","Xpath"},// Distance from entered postcode
-                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/div/p/span[1]","Xpath"},//Seller
-                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/div","Xpath"},//Price
-                                                { "/html/body/div[3]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/figure/div/img","Xpath-Image"}, //Image
-                             };
-                        CarDarray1[j, k] = Cardetailsfunc(carclasstable1[k, 0], carclasstable1[k, 1], driver);
-                    }
+                                                { "/html/body/div[1]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/a","Xpath"},// Car model
+                                                { "/html/body/div[1]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/p[1]","Xpath"},// Car Engine
+                                                { "/html/body/div[1]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/p[2]","Xpath"},//Extra Detais
+                                                { "/html/body/div[1]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/ul","Xpath"},// Car specification
+                                                { "/html/body/div[1]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/div/p/span[5]","Xpath"},// Distance from entered postcode
+                                                { "/html/body/div[1]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/div/p/span[1]","Xpath"},//Seller
+                                                { "/html/body/div[1]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/div","Xpath"},//Price
+                                                { "/html/body/div[1]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/figure/div/img","Xpath-Image"}, //Image
+                                               
+                         };
+                    CarDarray1[j, k] = Cardetailsfunc(carclasstable1[k, 0], carclasstable1[k, 1], driver);
                 }
+            }
                 for (int j = 0; j < 14; j++)
                 {
 
@@ -171,7 +173,7 @@ namespace Autotrader_tracker
                     string Reg = GetLine(Car_Spec, 1);
                     string fuel_type = GetLine(Car_Spec, 7);
                     string Tranmission = GetLine(Car_Spec, 6);
-                    string connStr = "server=localhost;user=root;database=zoopla data;port=3306;password=Laptop96";
+                    string connStr = "server=192.168.0.13;user=root;database=autotrader;port=3306;password=Laptop96";
                     MySqlConnection conn = new MySqlConnection(connStr);
                     conn.Open();
                     DateTime myDateTime = DateTime.Now;
@@ -368,7 +370,7 @@ namespace Autotrader_tracker
             private void button1_Click_1(object sender, EventArgs e)
             {
                 MySqlDataReader dataReader;
-                string connStr = "server=localhost;user=root;database=zoopla data;port=3306;password=Laptop96";
+                string connStr = "server=192.168.0.13;user=root;database=autotrader;port=3306;password=Laptop96";
                 MySqlConnection conn = new MySqlConnection(connStr);
                 conn.Open();
                 string sql = "(SELECT `Car model`, `Seller` ,`Reg` ,`Milage`,COUNT(*) from  `autotrader`.`autotrader` GROUP By `Car model`, `Seller` ,`Reg`,`Milage`  HAVING COUNT(*) > 1)";
@@ -461,7 +463,7 @@ namespace Autotrader_tracker
             using (Py.GIL())
             {
                 //      "+ line_toread+"
-                PythonEngine.Exec("import MySQLdb\r\nimport sys\r\nimport time\r\nimport matplotlib.dates\r\nfrom mysqlx import Row\r\nimport numpy as np\r\nimport random\r\nimport pandas as pd\r\nfrom matplotlib import pyplot as plt\r\nfrom datetime import datetime\r\nfrom collections import Counter\r\nfrom os.path import abspath, dirname, join\r\nimport MySQLdb as _mysql\r\nfrom tkinter import *\r\nfrom tkinter import messagebox\r\nconn = MySQLdb.connect(host='localhost',port=3306,user='root', password='Laptop96', db='zoopla data')\r\ncur= conn.cursor()\r\ntime.sleep(3)\r\nprint(\"hello\")\r\nSQLselected_data=\""+line_toread+"\" \" \"\r\n#SQLselected_data= \"KIA RIO;AH Cars - See all 4 cars;2013 (13 reg);165,494 miles;21\"\r\nprint(SQLselected_data)\r\nSQLarray1= SQLselected_data.split(\";\")\r\nprint(SQLarray1)\r\nSQLarray=SQLarray1\r\ncur.execute('''SELECT `Price`, `Time` from  `autotrader`.`autotrader` where `Car model`=%s AND `Seller`=%s and `Milage`=%s AND `Reg`=%s''', (SQLarray[0],SQLarray[1],SQLarray[3],SQLarray[2]))\r\nr=cur.fetchall()\r\nprint(r)\r\nx,y =zip(*r)\r\nx= [x.replace(\"\\r\\n\",\"\") for x in x]\r\nprint(x)\r\nprint(y)\r\nplt.plot_date(y,x)\r\nplt.show()\r\nconn.close()\r\n");
+                PythonEngine.Exec("import MySQLdb\r\nimport sys\r\nimport time\r\nimport matplotlib.dates\r\nfrom mysqlx import Row\r\nimport numpy as np\r\nimport random\r\nimport pandas as pd\r\nfrom matplotlib import pyplot as plt\r\nfrom datetime import datetime\r\nfrom collections import Counter\r\nfrom os.path import abspath, dirname, join\r\nimport MySQLdb as _mysql\r\nfrom tkinter import *\r\nfrom tkinter import messagebox\r\nconn = MySQLdb.connect(host='192.168.0.13',port=3306,user='root', password='Laptop96', db='autotrader')\r\ncur= conn.cursor()\r\ntime.sleep(3)\r\nprint(\"hello\")\r\nSQLselected_data=\"" + line_toread+"\" \" \"\r\n#SQLselected_data= \"KIA RIO;AH Cars - See all 4 cars;2013 (13 reg);165,494 miles;21\"\r\nprint(SQLselected_data)\r\nSQLarray1= SQLselected_data.split(\";\")\r\nprint(SQLarray1)\r\nSQLarray=SQLarray1\r\ncur.execute('''SELECT `Price`, `Time` from  `autotrader`.`autotrader` where `Car model`=%s AND `Seller`=%s and `Milage`=%s AND `Reg`=%s''', (SQLarray[0],SQLarray[1],SQLarray[3],SQLarray[2]))\r\nr=cur.fetchall()\r\nprint(r)\r\nx,y =zip(*r)\r\nx= [x.replace(\"\\r\\n\",\"\") for x in x]\r\nprint(x)\r\nprint(y)\r\nplt.plot_date(y,x)\r\nplt.show()\r\nconn.close()\r\n");
                 //PythonEngine.Exec("from tkinter import *\r\nfrom tkinter import messagebox\r\n  \r\n     \r\n# object of TK()\r\nmain = Tk()\r\n \r\n# function to use the\r\n# askquestion() function\r\ndef Submit():\r\n    messagebox.askquestion(\"" + textboxtext + "\",\r\n                           \"Do you want to Submit\")\r\n     \r\n# setting geometry of window\r\n# instance\r\nmain.geometry(\"100x100\")\r\n \r\n# creating Window\r\nB1 = Button(main, text = \"Submit\", command = Submit)\r\n \r\n# Button positioning\r\nB1.pack()  \r\n \r\n# infinite loop till close\r\nmain.mainloop() ");
                 //PythonEngine.Exec("import MySQLdb\r\nimport sys\r\nimport time\r\nimport matplotlib.dates\r\nfrom mysqlx import Row\r\nimport numpy as np\r\nimport random\r\nimport pandas as pd\r\nfrom matplotlib import pyplot as plt\r\nfrom datetime import datetime\r\nfrom collections import Counter\r\nfrom os.path import abspath, dirname, join\r\nimport MySQLdb as _mysql\r\nfrom tkinter import *\r\nfrom tkinter import messagebox\r\nmain = Tk()\r\ndef Submit():\r\n    messagebox.askquestion(\"Form\",\r\n                           \"Do you want to Submit\")\r\nmain.geometry(\"100x100\")\r\n \r\n# creating Window\r\nB1 = Button(main, text = \"Submit\", command = Submit)\r\n \r\n# Button positioning\r\nB1.pack()  \r\n \r\n# infinite loop till close\r\nmain.mainloop() \r\nconn = MySQLdb.connect(host='localhost',port=3306,user='root', password='Laptop96', db='zoopla data')\r\ncur= conn.cursor()\r\ntime.sleep(3)\r\nprint(\"hello\")\r\nSQLselected_data= \""+line_toread+"\"\r\n#SQLselected_data= \"KIA RIO;AH Cars - See all 4 cars;2013 (13 reg);165,494 miles;21\"\r\nprint(SQLselected_data)\r\nSQLarray1= SQLselected_data.split(\";\")\r\nprint(SQLarray1)\r\nSQLarray=SQLarray1\r\ncur.execute('''SELECT `Price`, `Time` from  `autotrader`.`autotrader` where `Car model`=%s AND `Seller`=%s and `Milage`=%s AND `Reg`=%s''', (SQLarray[0],SQLarray[1],SQLarray[3],SQLarray[2]))\r\nr=cur.fetchall()\r\nprint(r)\r\nx,y =zip(*r)\r\nx= [x.replace(\"\\r\\n\",\"\") for x in x]\r\nprint(x)\r\nprint(y)\r\nplt.plot_date(y,x)\r\nplt.show()\r\nconn.close()");
                 //PythonEngine.Shutdown;           
