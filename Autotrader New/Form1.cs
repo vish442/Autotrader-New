@@ -260,7 +260,10 @@ namespace Autotrader_tracker
             private void button2_Click(object sender, EventArgs e)
             {
                 Status_box(true);
-                IWebDriver driver = new FirefoxDriver();
+            // Configure Firefox options with headless mode
+            FirefoxOptions options = new FirefoxOptions();
+            options.AddArgument("--headless"); // Enable headless mode
+            IWebDriver driver = new FirefoxDriver(options);
                 driver.Url = "https://www.autotrader.co.uk/car-search?postcode=ha80be&year-to=2023&make=Kia&include-delivery-option=on&advertising-location=at_cars&page=1";
                 WebDriverWait wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
             //wait.Until(ExpectedConditions.FrameToBeAvailableAndSwitchToIt("sp_message_iframe_908484"));
