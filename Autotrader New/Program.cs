@@ -1,8 +1,5 @@
 ﻿using Autotrader_tracker;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace Autotrader_New
@@ -17,7 +14,16 @@ namespace Autotrader_New
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new Autotrader());
+
+            try
+            {
+                Application.Run(new Autotrader());
+            }
+            catch (TypeInitializationException ex) when (ex.InnerException != null)
+            {
+                // Usually a missing setting in local.config - show the real reason.
+                MessageBox.Show(ex.InnerException.Message, "Autotrader tracker - setup problem");
+            }
         }
     }
 }
