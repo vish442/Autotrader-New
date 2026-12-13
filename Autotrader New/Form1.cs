@@ -173,7 +173,7 @@ namespace Autotrader_tracker
                     string Reg = GetLine(Car_Spec, 1);
                     string fuel_type = GetLine(Car_Spec, 7);
                     string Tranmission = GetLine(Car_Spec, 6);
-                    string connStr = "server=192.168.0.13;user=root;database=autotrader;port=3306;password=Laptop96";
+                    string connStr = "server=192.168.0.13;user=root;database=autotrader;port=3306;password=~~~";
                     MySqlConnection conn = new MySqlConnection(connStr);
                     conn.Open();
                     DateTime myDateTime = DateTime.Now;
