@@ -1,468 +1,628 @@
 ﻿// =============================================================================
-//  Autotrader price tracker  -  main form
+//  Autotrader price tracker
 // -----------------------------------------------------------------------------
-//  Why this exists:
-//    When I was looking for a car I couldn't tell whether the prices on
-//    Autotrader were fair, or whether sellers dropped them over time. This app
-//    collects the search results on a schedule, stores every sighting of every
-//    car in MySQL, and lets me plot the price history of any car that has been
-//    seen more than once.
+//  Why: when I was looking for a car I couldn't tell whether the prices on
+//  Autotrader were fair, or whether sellers dropped them over time. This app
+//  collects my saved search into MySQL every time it runs, so the same car
+//  builds up a price history I can graph.
 //
-//  Which language does what (the project deliberately uses several):
-//    C#          - this desktop app (WinForms) and the browser automation
-//                  (Selenium driving Firefox).
-//    JavaScript  - run inside the Autotrader page by Selenium to scroll the
-//                  "next page" link into view before clicking it.
-//    SQL         - MySQL stores every listing; queries find repeat listings.
-//    Python      - price_history.py, called from C# through pythonnet, reads
-//                  the history for one car and plots it with matplotlib.
+//  Which language does what:
+//    C#          - this Windows Forms app, and Selenium driving Firefox
+//    JavaScript  - run inside the Autotrader page to scroll the next-page link
+//                  into view before clicking it (movepagedown)
+//    SQL         - MySQL stores every car seen; queries find repeat listings
+//                  (SQLupdate, button1_Click_1)
+//    Python      - run from C# with pythonnet to plot one car's price over
+//                  time with matplotlib (Python_view)
 //
-//  Machine-specific settings (database password, Python DLL path) live in
-//  local.config, which is NOT committed to git. See local.example.config.
+//  Buttons on the form:
+//    AutoRun  (button2) - scrape the search results into MySQL
+//    ReadDB   (button1) - list cars that have been seen more than once
+//    button6            - copy the selected car into the text box
+//    Pthyon   (button7) - plot the selected car's price history in Python
+//    Mainpage (button4) - open Autotrader in Firefox and search my postcode
+//    Quit     (button3) - close the app
 // =============================================================================
-
+//
 using MySql.Data.MySqlClient;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Firefox;
 using OpenQA.Selenium.Support.UI;
 using Python.Runtime;
-using SeleniumExtras.WaitHelpers;
 using System;
 using System.Collections.Generic;
-using System.Configuration;
 using System.Data;
-using System.Threading;
-using System.Threading.Tasks;
 using System.Windows.Forms;
+using SeleniumExtras.WaitHelpers;
+
+using static System.Windows.Forms.VisualStyles.VisualStyleElement;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.Tab;
+using System.Xml.Linq;
+using static System.Collections.Specialized.BitVector32;
 
 namespace Autotrader_tracker
 {
+
     public partial class Autotrader : Form
     {
-        // ---------------------------------------------------------------------
-        //  Settings (from App.config / local.config)
-        // ---------------------------------------------------------------------
+        
+            // Flags left over from the first version (used by the class-name check in button2_Click).
+            bool Elementthere;
+            bool Elementthere1;
+            // The selected car's details joined with ";" - handed to the Python script.
+            string line_toread;
+            string textboxtext;
 
-        // Full MySQL connection string, e.g.
-        // "server=192.168.0.13;port=3306;database=autotrader;user=root;password=..."
-        private static readonly string ConnectionString = Setting("MySqlConnection");
 
-        // The Autotrader search to track (make, postcode, year etc. are in the URL).
-        private static readonly string SearchUrl = Setting("SearchUrl");
 
-        // Postcode typed in by the "Open Autotrader" button.
-        private static readonly string Postcode = Setting("Postcode");
 
-        // How many result pages to read per run.
-        private static readonly int PagesToRead = int.Parse(Setting("PagesToRead"));
 
-        // Path to python38.dll (or whichever Python version is installed).
-        private static readonly string PythonDllPath = Setting("PythonDll");
 
-        // Show the Firefox window while scraping (handy for debugging).
-        private static readonly bool ShowBrowser = bool.Parse(Setting("ShowBrowser"));
-
-        // Autotrader shows this many adverts on each results page.
-        private const int ListingsPerPage = 14;
-
-        private static string Setting(string key)
-        {
-            string value = ConfigurationManager.AppSettings[key];
-            if (string.IsNullOrEmpty(value))
-                throw new ConfigurationErrorsException(
-                    "Missing setting '" + key + "'. Copy local.example.config to local.config and fill it in.");
-            return value;
-        }
-
-        // ---------------------------------------------------------------------
-        //  Page locations (XPaths)
-        //
-        //  NOTE: Autotrader's CSS class names are auto-generated (e.g. "bhYWPt")
-        //  and change every time they redeploy, so I switched to XPaths. These
-        //  are absolute paths, so they still break when the page layout
-        //  changes - this is the part of the app that needs maintaining.
-        //  {0} is replaced with the listing number on the page (1 to 14).
-        // ---------------------------------------------------------------------
-
-        private const string ListingRoot = "/html/body/div[1]/div[1]/main/article/div[2]/ul/li[{0}]/section/div/div";
-
-        private const string XPathCarModel  = ListingRoot + "/div/section/section/a";
-        private const string XPathEngine    = ListingRoot + "/div/section/section/p[1]";
-        private const string XPathDetails   = ListingRoot + "/div/section/section/p[2]";
-        private const string XPathSpec      = ListingRoot + "/div/section/section/ul";   // year, body, mileage, engine, power, gearbox, fuel - one per line
-        private const string XPathDistance  = ListingRoot + "/div/div/p/span[5]";
-        private const string XPathSeller    = ListingRoot + "/div/div/p/span[1]";
-        private const string XPathPrice     = ListingRoot + "/div/section/section/div";
-
-        // The pagination bar. On page 1 there is only a "next" link; after that
-        // "previous" appears first, and from page 5 a "first page" link too, so
-        // the "next" link moves along.
-        private const string PaginationBar = "/html/body/div/div[1]/main/article/div[2]/div[2]";
-
-        // The cookie banner sits in an iframe. Its "Accept" button is in a
-        // slightly different place on the home page and on the search page.
-        private static readonly string[] CookieAcceptButtons =
-        {
-            "/html/body/div/div[2]/div[4]/button[2]",          // search results page
-            "/html/body/div/div[2]/div[3]/div[2]/button[2]",   // home page
-        };
-
-        // ---------------------------------------------------------------------
-        //  Form setup
-        // ---------------------------------------------------------------------
-
-        public Autotrader()
-        {
-            InitializeComponent();
-            SetStatus(false);
-        }
-
-        private void SetStatus(bool running)
-        {
-            // Called from a background thread during a scrape, so hop back to
-            // the UI thread before touching the control.
-            if (InvokeRequired)
+            // Empty handler created by the designer (not used).
+            public void richTextBox1_TextChanged(object sender, EventArgs e)
             {
-                Invoke(new Action<bool>(SetStatus), running);
-                return;
+
+
             }
-            txtStatus.Text = running ? "Running" : "Idle";
-        }
 
-        // =====================================================================
-        //  1. SCRAPE  (C# + Selenium, with a little JavaScript)
-        // =====================================================================
 
-        // "AutoRun" button: read every page of the saved search into MySQL.
-        private async void BtnAutoRun_Click(object sender, EventArgs e)
-        {
-            btnAutoRun.Enabled = false;
-            SetStatus(true);
-            try
+
+
+
+            // Form start-up: status box shows "Idle".
+            public Autotrader()
             {
-                // Run on a background thread so the window doesn't freeze.
-                await Task.Run(() => ScrapeSearch());
+                InitializeComponent();
+                Status.Text = "Idle";
+                //this.line=line;
+                //this.textboxtext = textboxtext;
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Scrape stopped: " + ex.Message, "Autotrader tracker");
-            }
-            finally
-            {
-                SetStatus(false);
-                btnAutoRun.Enabled = true;
-            }
-        }
 
-        private void ScrapeSearch()
-        {
-            var options = new FirefoxOptions();
-            if (!ShowBrowser)
-                options.AddArgument("--headless");   // run Firefox without a window
-
-            IWebDriver driver = new FirefoxDriver(options);
-            try
+            // Shows "Running" or "Idle" in the status box.
+            string Status_box(bool Running)
             {
-                driver.Url = SearchUrl;
-                AcceptCookies(driver);
-
-                for (int page = 1; page <= PagesToRead; page++)
+                if (Running == false)
                 {
-                    List<Listing> listings = ReadListingsOnPage(driver);
-                    SaveListings(listings);
-
-                    if (page < PagesToRead)
-                        GoToNextPage(driver, page);
+                    Status.Text = "Idle";
+                    return null;
+                }
+                else
+                {
+                    Status.Text = "Running";
+                    return null;
                 }
             }
-            finally
+            // Returns one line (counting from 1) of multi-line text. The car spec list comes
+            // back one item per line, so this is used to pull out reg, mileage, gearbox and fuel.
+            string GetLine(string text, int lineNo)
             {
-                driver.Quit();   // always close Firefox, even if something failed
+                string[] lines = text.Replace("\r", "").Split('\n');
+                return lines.Length >= lineNo ? lines[lineNo - 1] : null;
             }
-        }
+            // Empty handler (not used).
+            private void button1_Click(object sender, EventArgs e)
+            {
 
-        // Clicks "Accept" on the cookie banner if it appears.
-        private static void AcceptCookies(IWebDriver driver)
-        {
-            var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
-            try
-            {
-                // The banner's iframe id changes (sp_message_iframe_687971, _908484...),
-                // so match on the start of the id instead of the full value.
-                wait.Until(ExpectedConditions.FrameToBeAvailableAndSwitchToIt(
-                    By.XPath("//iframe[contains(@id, 'sp_message_iframe')]")));
-                wait.Until(ExpectedConditions.ElementIsVisible(By.Id("notice")));
 
-                foreach (string xpath in CookieAcceptButtons)
-                {
-                    var buttons = driver.FindElements(By.XPath(xpath));
-                    if (buttons.Count > 0)
-                    {
-                        buttons[0].Click();
-                        break;
-                    }
-                }
             }
-            catch (WebDriverTimeoutException)
-            {
-                // No banner this time - nothing to accept.
-            }
-            finally
-            {
-                driver.SwitchTo().DefaultContent();   // back to the main page
-                Thread.Sleep(1500);                   // let the banner close
-            }
-        }
 
-        // Clicks the "next page" link and waits for the new page to load.
-        // pageJustRead is the page number we are leaving (1, 2, 3...).
-        private static void GoToNextPage(IWebDriver driver, int pageJustRead)
-        {
-            string linkXPath;
-            if (pageJustRead == 1)
-                linkXPath = PaginationBar + "/a";        // only link is "next"
-            else if (pageJustRead <= 4)
-                linkXPath = PaginationBar + "/a[2]";     // "previous", "next"
+            // Clicks the "next page" link, then reads the new page into MySQL (gatherdata).
+            // i = how many times we've already moved on. The next link's position changes:
+            // page 1 only has "next", then "previous" appears, and from page 5 a "first"
+            // link too - hence the different XPaths.
+            private string movepagedown(IWebDriver driver, int i)
+            {
+            By nextpageLocator;
+
+            if (i == 0)
+            {
+               // nextpageLocator = By.XPath("html/body/div[3]/div[1]/main/article/div[2]/div[2]/a");
+                nextpageLocator = By.XPath("/ html / body / div / div[1] / main / article / div[2] / div[2] / a");
+               // / html / body / div / div[1] / main / article / div[2] / div[2] / a
+            }
+            else if (i >= 5)
+            {
+                nextpageLocator = By.XPath("/html/body/div/div[1]/main/article/div[2]/div[2]/a[3]");
+            }
+            else if (i == 4)
+            {
+                nextpageLocator = By.XPath("/html/body/div/div[1]/main/article/div[2]/div[2]/a[3]");
+            }
             else
-                linkXPath = PaginationBar + "/a[3]";     // "first", "previous", "next"
-
-            IWebElement nextLink = driver.FindElement(By.XPath(linkXPath));
-
-            // --- JavaScript -------------------------------------------------
-            // Selenium can only click things that are on screen. Running this
-            // JavaScript inside the page scrolls the link into view first.
-            ((IJavaScriptExecutor)driver).ExecuteScript(
-                "arguments[0].scrollIntoView({ block: 'start' });", nextLink);
-            // -----------------------------------------------------------------
-
-            var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(20));
-            wait.Until(ExpectedConditions.ElementToBeClickable(nextLink));
-            Thread.Sleep(1000);
-
-            string oldUrl = driver.Url;
-            nextLink.Click();
-
-            // The page number is in the URL, so wait for the URL to change,
-            // then give the results a moment to draw.
-            try { wait.Until(d => d.Url != oldUrl); }
-            catch (WebDriverTimeoutException) { /* carry on and read what's there */ }
-            Thread.Sleep(1500);
-        }
-
-        // One advert from the results page.
-        private class Listing
-        {
-            public string CarModel, Engine, Details, Spec, Distance, Seller, Price;
-        }
-
-        private static List<Listing> ReadListingsOnPage(IWebDriver driver)
-        {
-            var listings = new List<Listing>();
-            for (int n = 1; n <= ListingsPerPage; n++)
             {
-                listings.Add(new Listing
-                {
-                    CarModel = ReadText(driver, XPathCarModel, n),
-                    Engine   = ReadText(driver, XPathEngine, n),
-                    Details  = ReadText(driver, XPathDetails, n),
-                    Spec     = ReadText(driver, XPathSpec, n),
-                    Distance = ReadText(driver, XPathDistance, n),
-                    Seller   = ReadText(driver, XPathSeller, n),
-                    Price    = ReadText(driver, XPathPrice, n),
-                });
+                nextpageLocator = By.XPath("/html/body/div/div[1]/main/article/div[2]/div[2]/a[2]");
             }
-            return listings;
-        }
 
-        // Returns the text at the XPath for listing n, or "" if it isn't there
-        // (adverts and promoted slots don't all have every field).
-        private static string ReadText(IWebDriver driver, string xpathTemplate, int n)
-        {
-            // FindElements (plural) returns an empty list instead of throwing
-            // an exception when nothing matches.
-            var found = driver.FindElements(By.XPath(string.Format(xpathTemplate, n)));
-            return found.Count > 0 ? (found[0].Text ?? "") : "";
-        }
+            // Find the element
+            IWebElement nextpage = driver.FindElement(nextpageLocator);
 
-        // =====================================================================
-        //  2. STORE  (SQL)
-        // =====================================================================
+            // Scroll to the element using JavaScript
+            // JavaScript: this runs inside the Autotrader page itself. Selenium can only
+            // click what's on screen, so scroll the link into view first.
+            IJavaScriptExecutor js = (IJavaScriptExecutor)driver;
+            js.ExecuteScript("arguments[0].scrollIntoView({ block: 'start' });", nextpage);
+            // Wait after scrolling for a certain amount of time
+            
+            WebDriverWait clickableWait = new WebDriverWait(driver, TimeSpan.FromSeconds(20));
+            IWebElement clickableElement = clickableWait.Until(ExpectedConditions.ElementToBeClickable(nextpage));
+            System.Threading.Thread.Sleep(1000); // Adjust the time as needed
+            // Click the element
+            nextpage.Click();
 
-        private static void SaveListings(List<Listing> listings)
-        {
-            // Parameterised INSERT: values are sent separately from the SQL
-            // text, so apostrophes in seller names can't break the query (and
-            // it's safe against SQL injection).
-            const string sql =
-                "INSERT INTO `autotrader`.`autotrader` " +
-                "(`Time`, `Car model`, `Car engine`, `Car Details`, `Car Spec`, `Distance`, `Seller`, `Price`, `Milage`, `Reg`, `Fuel type`, `Tranmission`) " +
-                "VALUES (@time, @model, @engine, @details, @spec, @distance, @seller, @price, @mileage, @reg, @fuel, @gearbox)";
 
-            string scrapedAt = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff");
 
-            using (var conn = new MySqlConnection(ConnectionString))
+
+
+            gatherdata(driver);
+                return null;
+
+            }
+
+            // Unused test function.
+            int test()
             {
-                conn.Open();
-                foreach (Listing car in listings)
-                {
-                    // Skip adverts and empty slots that are missing fields.
-                    if (car.CarModel == "" || car.Engine == "" || car.Details == "" || car.Spec == "" ||
-                        car.Distance == "" || car.Seller == "" || car.Price == "")
-                        continue;
+                return 0;
+            }
 
-                    using (var cmd = new MySqlCommand(sql, conn))
+            // Reads the 14 adverts on the current results page into a 14 x 8 array
+            // (one row per car, one column per field), then saves each car with SQLupdate.
+            // Counter1 is the advert's position on the page, slotted into each XPath.
+            string gatherdata(IWebDriver driver)
+            {
+                string[,] CarDarray1 = new string[14, 8];
+                int Counter = 0;
+
+                for (int j = 0; j < 14; j++)
+                {
+                    for (int k = 0; k < 8; k++)
                     {
-                        cmd.Parameters.AddWithValue("@time", scrapedAt);
-                        cmd.Parameters.AddWithValue("@model", car.CarModel);
-                        cmd.Parameters.AddWithValue("@engine", car.Engine);
-                        cmd.Parameters.AddWithValue("@details", car.Details);
-                        cmd.Parameters.AddWithValue("@spec", car.Spec);
-                        cmd.Parameters.AddWithValue("@distance", car.Distance);
-                        cmd.Parameters.AddWithValue("@seller", car.Seller);
-                        cmd.Parameters.AddWithValue("@price", car.Price.Replace("Save", ""));  // drop the "Save £x" badge text
-                        // The spec list has one item per line: 1 = year/reg, 3 = mileage,
-                        // 6 = gearbox, 7 = fuel.
-                        cmd.Parameters.AddWithValue("@mileage", GetLine(car.Spec, 3));
-                        cmd.Parameters.AddWithValue("@reg", GetLine(car.Spec, 1));
-                        cmd.Parameters.AddWithValue("@fuel", GetLine(car.Spec, 7));
-                        cmd.Parameters.AddWithValue("@gearbox", GetLine(car.Spec, 6));
-                        cmd.ExecuteNonQuery();
+                        Counter = j + 1;
+                        string Counter1 = Counter.ToString();
+                        string[,] carclasstable1 = new string[8, 2]
+                         {
+                                                { "/html/body/div[1]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/a","Xpath"},// Car model
+                                                { "/html/body/div[1]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/p[1]","Xpath"},// Car Engine
+                                                { "/html/body/div[1]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/p[2]","Xpath"},//Extra Detais
+                                                { "/html/body/div[1]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/ul","Xpath"},// Car specification
+                                                { "/html/body/div[1]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/div/p/span[5]","Xpath"},// Distance from entered postcode
+                                                { "/html/body/div[1]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/div/p/span[1]","Xpath"},//Seller
+                                                { "/html/body/div[1]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/div/section/section/div","Xpath"},//Price
+                                                { "/html/body/div[1]/div[1]/main/article/div[2]/ul/li[" + Counter1 + "]/section/div/div/figure/div/img","Xpath-Image"}, //Image
+                                               
+                         };
+                    CarDarray1[j, k] = Cardetailsfunc(carclasstable1[k, 0], carclasstable1[k, 1], driver);
+                }
+            }
+                for (int j = 0; j < 14; j++)
+                {
+
+                    SQLupdate(CarDarray1[j, 0], CarDarray1[j, 1], CarDarray1[j, 2], CarDarray1[j, 3], CarDarray1[j, 4], CarDarray1[j, 5], CarDarray1[j, 6]);
+
+                }
+                return null;
+            }
+
+            // SQL: saves one car as a new row, stamped with the current time.
+            // Cars with any field missing (adverts, empty slots) are skipped.
+            // Every run adds new rows, so the same car builds up a price history.
+            string SQLupdate(string Car_model, string Car_engine, string Extra_details, string Car_Spec, string Distance, string Seller, string Price)
+
+            {
+                if (Car_model == "" | Car_Spec == "" | Car_engine == "" | Extra_details == "" | Distance == "" | Seller == "" | Price == "")
+                {
+
+                    return null;
+                }
+                else
+                {
+                    System.Threading.Thread.Sleep(500);
+                    string Milage = GetLine(Car_Spec, 3);
+                    string Reg = GetLine(Car_Spec, 1);
+                    string fuel_type = GetLine(Car_Spec, 7);
+                    string Tranmission = GetLine(Car_Spec, 6);
+                    // Database connection. Password removed before publishing - put your own in.
+                    string connStr = "server=192.168.0.13;user=root;database=autotrader;port=3306;password=~~~";
+                    MySqlConnection conn = new MySqlConnection(connStr);
+                    conn.Open();
+                    DateTime myDateTime = DateTime.Now;
+                    Price = Price.Replace("Save", "");
+                    string sqlFormattedDate = myDateTime.ToString("yyyy-MM-dd HH:mm:ss.fff");
+                    string sql = "INSERT INTO `autotrader`.`autotrader` (`Time`, `Car model`, `Car engine`, `Car Details`, `Car Spec`, `Distance`, `Seller`, `Price`, `Milage`, `Reg`,`Fuel type`, `Tranmission`) VALUES ('" + sqlFormattedDate + "','" + Car_model + "', '" + Car_engine + "', '" + Extra_details + "', '" + Car_Spec + "', '" + Distance + "', '" + Seller + "', '" + Price + "' ,'" + Milage + "','" + Reg + "','" + fuel_type + "','" + Tranmission + "')";
+                    //sql += "+Price+";
+                    MySqlCommand cmd = new MySqlCommand(sql, conn);
+                    //MySqlDataReader rdr = cmd.ExecuteReader();
+                    int value = cmd.ExecuteNonQuery();
+                    conn.Close();
+                    return null;
+                    //create a function to check url?
+                }
+            }
+
+            // Reads the text of one element on the page, found by class name or by XPath.
+            // Returns "" if it isn't there. Apostrophes are doubled (' -> '') so the text
+            // can go inside the SQL string. "Xpath-Image" isn't implemented yet.
+            public string Cardetailsfunc(string HTMLCLASSName, string Type, IWebDriver driver)
+
+            {
+                string Car_Type = "";
+                //string Car_Type1 = "";
+                if (Type == "Class")
+                //string Car_Type;
+                {
+                    for (int i = 0; i < 11; i++)
+                    {
+                        try
+                        {
+
+
+                            Car_Type = driver.FindElement(By.ClassName(HTMLCLASSName)).Text;
+                            Car_Type = Car_Type.Replace("'", "''");
+
+
+                            if (Car_Type != null)
+                            {
+                                return Car_Type;
+                            }
+
+                        }
+                        catch (OpenQA.Selenium.NoSuchElementException)
+                        {
+                            return Car_Type;
+                        }
                     }
                 }
-            }
-        }
-
-        // Returns line number lineNo (1-based) of some multi-line text, or null.
-        private static string GetLine(string text, int lineNo)
-        {
-            string[] lines = text.Replace("\r", "").Split('\n');
-            return lines.Length >= lineNo ? lines[lineNo - 1] : null;
-        }
-
-        // "ReadDB" button: list every car that has been seen in more than one
-        // run - these are the ones with a price history worth plotting.
-        private void BtnReadDb_Click(object sender, EventArgs e)
-        {
-            // The same car = same model, seller, registration year and mileage.
-            const string sql =
-                "SELECT `Car model`, `Seller`, `Reg`, `Milage`, COUNT(*) AS `Times seen` " +
-                "FROM `autotrader`.`autotrader` " +
-                "GROUP BY `Car model`, `Seller`, `Reg`, `Milage` " +
-                "HAVING COUNT(*) > 1";
-
-            using (var conn = new MySqlConnection(ConnectionString))
-            using (var cmd = new MySqlCommand(sql, conn))
-            {
-                conn.Open();
-                using (MySqlDataReader reader = cmd.ExecuteReader())
+                if (Type == "Xpath")
                 {
-                    var table = new DataTable();
-                    table.Load(reader);
-                    gridRepeatListings.DataSource = table;
+
+                    for (int i = 0; i < 11; i++)
+                    {
+                        try
+                        {
+
+
+                            Car_Type = driver.FindElement(By.XPath(HTMLCLASSName)).Text;
+                            Car_Type = Car_Type.Replace("'", "''");
+
+
+                            if (Car_Type != null)
+                            {
+                                return Car_Type;
+                            }
+
+                        }
+                        catch (OpenQA.Selenium.NoSuchElementException)
+                        {
+                            return Car_Type;
+                        }
+                    }
+
+
+
+                }
+                if (Type == "Xpath-Image")
+                {
+
+                    return Car_Type;
+                }
+
+                return Car_Type;
+            }
+
+            // "AutoRun" button: opens Firefox in the background (headless), loads my saved
+            // search (Kias near HA8), accepts the cookie banner, then works through the
+            // result pages saving every car to MySQL.
+            private void button2_Click(object sender, EventArgs e)
+            {
+                Status_box(true);
+            // Configure Firefox options with headless mode
+            FirefoxOptions options = new FirefoxOptions();
+            options.AddArgument("--headless"); // Enable headless mode
+            IWebDriver driver = new FirefoxDriver(options);
+            //IWebDriver driver = new FirefoxDriver();
+            driver.Url = "https://www.autotrader.co.uk/car-search?postcode=ha80be&year-to=2023&make=Kia&include-delivery-option=on&advertising-location=at_cars&page=1";
+                WebDriverWait wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
+            //wait.Until(ExpectedConditions.FrameToBeAvailableAndSwitchToIt("sp_message_iframe_908484"));
+           // wait.Until(ExpectedConditions.FrameToBeAvailableAndSwitchToIt(By.XPath("//iframe[contains(@name, 'sp_message_iframe')]")));
+            // The cookie banner is inside an iframe whose id number keeps changing,
+            // so match on the start of the id, then click Accept inside it.
+            wait.Until(ExpectedConditions.FrameToBeAvailableAndSwitchToIt(By.XPath("//iframe[contains(@id, 'sp_message_iframe')]")));
+
+            IWebElement noticeElement = null;
+            try
+                {
+                System.Threading.Thread.Sleep(1500);
+                //driver.SwitchTo().Frame("sp_message_iframe_687972");
+                noticeElement = wait.Until(ExpectedConditions.ElementIsVisible(By.Id("notice")));
+            }
+                catch (OpenQA.Selenium.NoSuchFrameException)
+                {
+
+                }
+            if (noticeElement != null)
+            {
+                IWebElement childElement = noticeElement.FindElement(By.XPath("/html/body/div/div[2]/div[4]/button[2]"));
+               // / html / body / div / div[2] / div[4] / button[2]
+                childElement.Click();
+            }
+           // System.Threading.Thread.Sleep(1000);
+               // IWebElement parentElement = driver.FindElement(By.Id("notice"));
+                //IWebElement childElement = parentElement.FindElement(By.XPath("/html/body/div/div[2]/div[3]/div[2]/button[2]"));
+               //childElement.Submit();
+
+                System.Threading.Thread.Sleep(1500);
+
+                driver.SwitchTo().ParentFrame();
+                System.Threading.Thread.Sleep(500);
+           // IList<IWebElement> iframes = driver.FindElements(By.TagName("iframe"));
+           // if (iframes.Count > 0)
+         //   {
+          //      Console.WriteLine("There are iframes on the page.");
+          //      foreach (var iframe in iframes)
+           //     {
+                    // Perform actions with the iframe if needed
+             //       Console.WriteLine("Found iframe: " + iframe.GetAttribute("src"));
+             //       IWebElement childElement = noticeElement.FindElement(By.Id("//*[@id=\"button\"]"));
+             //       childElement.Click();
+             //       System.Threading.Thread.Sleep(1500);
+
+            //        driver.SwitchTo().ParentFrame();
+             //   }
+       //     }
+          //  else
+         //   {
+          //      Console.WriteLine("No iframes found on the page.");
+         //   }
+           //*
+            for (int i = 0; i < 11; i++)
+                {
+                    try
+                    {
+                        if (Elementthere == true)
+                        {
+                            string Car_Type = driver.FindElement(By.ClassName("bhYWPt")).Text;
+
+
+                            if (Car_Type != null)
+                            {
+                                break;
+                            }
+                        }
+                    }
+                    catch (OpenQA.Selenium.NoSuchElementException)
+                    {
+
+                    }
+                }
+                //gatherdata(driver);
+
+
+                // Move through the next 10 pages; each movepagedown call clicks "next" and
+                // saves that page. (gatherdata for the first page is commented out above,
+                // so the first page of results itself isn't saved.)
+                for (int i = 0; i < 10; i++)
+                {
+                    movepagedown(driver, i);
+
+                }
+
+
+
+                Status_box(false);
+                driver.Quit();
+            }
+
+            // "Quit" button: asks before closing.
+            private void button3_Click(object sender, EventArgs e)
+            {
+                DialogResult dr = MessageBox.Show("Do you want to close?", "Confirm", MessageBoxButtons.YesNo);
+                if (dr == DialogResult.Yes)
+                {
+                    this.Close();
+                    //PythonEngine.Shutdown; 
+                }
+                else if (dr == DialogResult.No)
+                {
+
                 }
             }
-        }
 
-        // Show the selected car in the text box so it's clear what will be plotted.
-        private void GridRepeatListings_SelectionChanged(object sender, EventArgs e)
-        {
-            DataGridViewRow row = gridRepeatListings.CurrentRow;
-            if (row == null || row.IsNewRow)
-                return;
-
-            var lines = new List<string>();
-            foreach (DataGridViewCell cell in row.Cells)
-                lines.Add(Convert.ToString(cell.Value));
-            txtSelectedCar.Text = string.Join(Environment.NewLine, lines);
-        }
-
-        // =====================================================================
-        //  3. ANALYSE  (Python, called from C#)
-        // =====================================================================
-
-        // "Price history" button: plot how the selected car's price has changed.
-        private void BtnPriceHistory_Click(object sender, EventArgs e)
-        {
-            DataGridViewRow row = gridRepeatListings.CurrentRow;
-            if (row == null || row.IsNewRow)
+            // Empty handler (not used).
+            private void listBox1_SelectedIndexChanged(object sender, EventArgs e)
             {
-                MessageBox.Show("Click ReadDB, then pick a car from the list first.", "Autotrader tracker");
-                return;
+
             }
 
-            SetStatus(true);
+            // "ReadDB" button - SQL: finds every car seen more than once (same model,
+            // seller, reg and mileage) and shows them in the grid. These are the cars
+            // with a price history worth plotting.
+            private void button1_Click_1(object sender, EventArgs e)
+            {
+                MySqlDataReader dataReader;
+                // Database connection. Password removed before publishing - put your own in.
+                string connStr = "server=192.168.0.13;user=root;database=autotrader;port=3306;password=####";
+                MySqlConnection conn = new MySqlConnection(connStr);
+                conn.Open();
+                string sql = "(SELECT `Car model`, `Seller` ,`Reg` ,`Milage`,COUNT(*) from  `autotrader`.`autotrader` GROUP By `Car model`, `Seller` ,`Reg`,`Milage`  HAVING COUNT(*) > 1)";
+                //sql += "+Price+";
+                MySqlCommand cmd = new MySqlCommand(sql, conn);
+                //MySqlDataReader rdr = cmd.ExecuteReader();
+                //int value = cmd.ExecuteNonQuery();
+                dataReader = cmd.ExecuteReader();
+                DataTable dt = new DataTable();
+                dt.Load(dataReader);
+                dataGridView1.DataSource = dt;
+                conn.Close();
+
+            }
+
+            // Empty handler (not used).
+            private void dataGridView1_CellContentClick(object sender, DataGridViewCellEventArgs e)
+            {
+
+            }
+
+            // "Mainpage" button: opens Autotrader in a visible Firefox window, accepts
+            // cookies, types my postcode and searches. The window is left open to browse.
+            private void button4_Click(object sender, EventArgs e)
+            {
+                IWebDriver driver = new FirefoxDriver();
+                driver.Url = "https://www.autotrader.co.uk/";
+                Status_box(true);
+                System.Threading.Thread.Sleep(1500);
+                try
+                {
+                    driver.SwitchTo().Frame("sp_message_iframe_687971");
+
+                }
+                catch (OpenQA.Selenium.NoSuchFrameException)
+                {
+
+                }
+
+
+                try
+                {
+                    driver.SwitchTo().Frame("sp_message_iframe_687972");
+
+                }
+                catch (OpenQA.Selenium.NoSuchFrameException)
+                {
+
+                }
+                System.Threading.Thread.Sleep(250);
+            WebDriverWait wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
+            //wait.Until(ExpectedConditions.FrameToBeAvailableAndSwitchToIt("sp_message_iframe_908484"));
+            // wait.Until(ExpectedConditions.FrameToBeAvailableAndSwitchToIt(By.XPath("//iframe[contains(@name, 'sp_message_iframe')]")));
+            // The cookie banner is inside an iframe whose id number keeps changing,
+            // so match on the start of the id, then click Accept inside it.
+            wait.Until(ExpectedConditions.FrameToBeAvailableAndSwitchToIt(By.XPath("//iframe[contains(@id, 'sp_message_iframe')]")));
+
+            IWebElement noticeElement = null;
             try
             {
-                PlotPriceHistory(
-                    carModel: Convert.ToString(row.Cells["Car model"].Value),
-                    seller:   Convert.ToString(row.Cells["Seller"].Value),
-                    reg:      Convert.ToString(row.Cells["Reg"].Value),
-                    mileage:  Convert.ToString(row.Cells["Milage"].Value));
+                //driver.SwitchTo().Frame("sp_message_iframe_687972");
+                noticeElement = wait.Until(ExpectedConditions.ElementIsVisible(By.Id("notice")));
             }
-            catch (Exception ex)
+            catch (OpenQA.Selenium.NoSuchFrameException)
             {
-                MessageBox.Show("Python error: " + ex.Message, "Autotrader tracker");
+
             }
-            finally
+            if (noticeElement != null)
             {
-                SetStatus(false);
+                IWebElement childElement = noticeElement.FindElement(By.XPath("/html/body/div/div[2]/div[3]/div[2]/button[2]"));
+                childElement.Click();
             }
-        }
+            System.Threading.Thread.Sleep(1500);
 
-        // Starts Python inside this process (pythonnet) the first time it's needed.
-        private static void EnsurePythonStarted()
-        {
-            if (PythonEngine.IsInitialized)
-                return;
+                driver.SwitchTo().ParentFrame();
+                System.Threading.Thread.Sleep(500);
+                IWebElement postcode = driver.FindElement(By.Id("postcode"));
+                postcode.SendKeys("ha8 0be");
+                IWebElement search = driver.FindElement(By.XPath("/html/body/div[3]/main/div/section[1]/div/div/div[1]/form/div[2]/div[2]/button"));
+                search.Submit();
 
-            Runtime.PythonDLL = PythonDllPath;
-            PythonEngine.Initialize();
-            PythonEngine.BeginAllowThreads();   // let any thread take the Python lock (GIL) later
-        }
+            }
 
-        private static void PlotPriceHistory(string carModel, string seller, string reg, string mileage)
-        {
-            EnsurePythonStarted();
-
-            // Give Python the database details from our own connection string,
-            // so the password only lives in one place.
-            var db = new MySqlConnectionStringBuilder(ConnectionString);
-
-            using (Py.GIL())   // hold Python's lock while we call into it
+            // Python: starts Python inside this C# app (pythonnet) and runs a script that
+            // reads the selected car's prices from MySQL and plots price against time
+            // with matplotlib. The car's details come in through line_toread, split on ";".
+            // The Python DLL path below is the one on my PC.
+            public string Python_view()
             {
-                // price_history.py is copied next to the .exe when building.
-                dynamic sys = Py.Import("sys");
-                sys.path.insert(0, AppDomain.CurrentDomain.BaseDirectory);
+                if (!PythonEngine.IsInitialized)
+                {
+                    Runtime.PythonDLL = @"C:\Users\Vish\AppData\Local\Programs\Python\Python38\python38.dll";
+                    PythonEngine.Initialize();
+                    PythonEngine.BeginAllowThreads();
+                }
+                string passover = "Im from c#";
 
-                dynamic priceHistory = Py.Import("price_history");
-                priceHistory.plot_price_history(
-                    db.Server, (int)db.Port, db.UserID, db.Password, db.Database,
-                    carModel, seller, reg, mileage);
+            //var threadState = PythonEngine.BeginAllowThreads();
+            using (Py.GIL())
+            {
+                //      "+ line_toread+"
+                PythonEngine.Exec("import MySQLdb\r\nimport sys\r\nimport time\r\nimport matplotlib.dates\r\nfrom mysqlx import Row\r\nimport numpy as np\r\nimport random\r\nimport pandas as pd\r\nfrom matplotlib import pyplot as plt\r\nfrom datetime import datetime\r\nfrom collections import Counter\r\nfrom os.path import abspath, dirname, join\r\nimport MySQLdb as _mysql\r\nfrom tkinter import *\r\nfrom tkinter import messagebox\r\nconn = MySQLdb.connect(host='192.168.0.13',port=3306,user='root', password='###', db='autotrader')\r\ncur= conn.cursor()\r\ntime.sleep(3)\r\nprint(\"hello\")\r\nSQLselected_data=\"" + line_toread+"\" \" \"\r\n#SQLselected_data= \"KIA RIO;AH Cars - See all 4 cars;2013 (13 reg);165,494 miles;21\"\r\nprint(SQLselected_data)\r\nSQLarray1= SQLselected_data.split(\";\")\r\nprint(SQLarray1)\r\nSQLarray=SQLarray1\r\ncur.execute('''SELECT `Price`, `Time` from  `autotrader`.`autotrader` where `Car model`=%s AND `Seller`=%s and `Milage`=%s AND `Reg`=%s''', (SQLarray[0],SQLarray[1],SQLarray[3],SQLarray[2]))\r\nr=cur.fetchall()\r\nprint(r)\r\nx,y =zip(*r)\r\nx= [x.replace(\"\\r\\n\",\"\") for x in x]\r\nprint(x)\r\nprint(y)\r\nplt.plot_date(y,x)\r\nplt.show()\r\nconn.close()\r\n");
+                //PythonEngine.Exec("from tkinter import *\r\nfrom tkinter import messagebox\r\n  \r\n     \r\n# object of TK()\r\nmain = Tk()\r\n \r\n# function to use the\r\n# askquestion() function\r\ndef Submit():\r\n    messagebox.askquestion(\"" + textboxtext + "\",\r\n                           \"Do you want to Submit\")\r\n     \r\n# setting geometry of window\r\n# instance\r\nmain.geometry(\"100x100\")\r\n \r\n# creating Window\r\nB1 = Button(main, text = \"Submit\", command = Submit)\r\n \r\n# Button positioning\r\nB1.pack()  \r\n \r\n# infinite loop till close\r\nmain.mainloop() ");
+                //PythonEngine.Exec("import MySQLdb\r\nimport sys\r\nimport time\r\nimport matplotlib.dates\r\nfrom mysqlx import Row\r\nimport numpy as np\r\nimport random\r\nimport pandas as pd\r\nfrom matplotlib import pyplot as plt\r\nfrom datetime import datetime\r\nfrom collections import Counter\r\nfrom os.path import abspath, dirname, join\r\nimport MySQLdb as _mysql\r\nfrom tkinter import *\r\nfrom tkinter import messagebox\r\nmain = Tk()\r\ndef Submit():\r\n    messagebox.askquestion(\"Form\",\r\n                           \"Do you want to Submit\")\r\nmain.geometry(\"100x100\")\r\n \r\n# creating Window\r\nB1 = Button(main, text = \"Submit\", command = Submit)\r\n \r\n# Button positioning\r\nB1.pack()  \r\n \r\n# infinite loop till close\r\nmain.mainloop() \r\nconn = MySQLdb.connect(host='localhost',port=3306,user='root', password='####', db='zoopla data')\r\ncur= conn.cursor()\r\ntime.sleep(3)\r\nprint(\"hello\")\r\nSQLselected_data= \""+line_toread+"\"\r\n#SQLselected_data= \"KIA RIO;AH Cars - See all 4 cars;2013 (13 reg);165,494 miles;21\"\r\nprint(SQLselected_data)\r\nSQLarray1= SQLselected_data.split(\";\")\r\nprint(SQLarray1)\r\nSQLarray=SQLarray1\r\ncur.execute('''SELECT `Price`, `Time` from  `autotrader`.`autotrader` where `Car model`=%s AND `Seller`=%s and `Milage`=%s AND `Reg`=%s''', (SQLarray[0],SQLarray[1],SQLarray[3],SQLarray[2]))\r\nr=cur.fetchall()\r\nprint(r)\r\nx,y =zip(*r)\r\nx= [x.replace(\"\\r\\n\",\"\") for x in x]\r\nprint(x)\r\nprint(y)\r\nplt.plot_date(y,x)\r\nplt.show()\r\nconn.close()");
+                //PythonEngine.Shutdown;           
+                //PythonEngine.EndAllowThreads();//your actual Python script content goes here...    
             }
-        }
+                return null;
+            }
+            // "Pthyon" button: copies the selected car from the grid into the text box
+            // and runs the Python price-history graph for it.
+            public void button7_Click(object sender, EventArgs e)
+            {
+                Status_box(true);
+                if (Status.Text == "Running")
+                {
+                DataGridView dtg = new DataGridView();
+                dtg = dataGridView1;
+                // dtg.A
+                dtg.AutoResizeRows();
+                int rowcount = dtg.ColumnCount;
+                List<String> list = new List<String>();
 
-        // =====================================================================
-        //  Other buttons
-        // =====================================================================
+                for (int i = 0; i < dtg.ColumnCount; i++)
+                {
+                    list.Add(dtg.CurrentRow.Cells[i].Value.ToString());
+                }
+                //myGrid.Items[0].Cells.Count
 
-        // "Open Autotrader" button: opens Autotrader in a visible Firefox window,
-        // accepts cookies and runs a search for my postcode. The window is left
-        // open so I can browse from there.
-        private void BtnOpenAutotrader_Click(object sender, EventArgs e)
-        {
-            IWebDriver driver = new FirefoxDriver();
-            driver.Url = "https://www.autotrader.co.uk/";
-            AcceptCookies(driver);
 
-            driver.FindElement(By.Id("postcode")).SendKeys(Postcode);
-            driver.FindElement(By.XPath(
-                "/html/body/div[3]/main/div/section[1]/div/div/div[1]/form/div[2]/div[2]/button")).Submit();
-        }
+                textBox1.Text = string.Join(Environment.NewLine, list);
+                textboxtext = textBox1.Text;
+                //line_toread = textboxtext.Split(new string[] { "\r\n" }, StringSplitOptions.None);
+                line_toread = textboxtext.Replace("\r\n", ";");
+                Python_view();
 
-        private void BtnQuit_Click(object sender, EventArgs e)
-        {
-            if (MessageBox.Show("Do you want to close?", "Confirm", MessageBoxButtons.YesNo) == DialogResult.Yes)
-                Close();
-        }
+                }
+                Status_box(false);
+            }
+            // "button6": copies the selected car from the grid into the text box
+            // (same as button7 but without running Python).
+            private void button6_Click(object sender, EventArgs e)
+            {
+                DataGridView dtg = new DataGridView();
+                dtg = dataGridView1;
+                // dtg.A
+                dtg.AutoResizeRows();
+                int rowcount = dtg.ColumnCount;
+                List<String> list = new List<String>();
+
+                for (int i = 0; i < dtg.ColumnCount; i++)
+                {
+                    list.Add(dtg.CurrentRow.Cells[i].Value.ToString());
+                }
+                //myGrid.Items[0].Cells.Count
+
+
+                textBox1.Text = string.Join(Environment.NewLine, list);
+                textboxtext = textBox1.Text;
+            //line_toread = textboxtext.Split(new string[] { "\r\n" }, StringSplitOptions.None);
+            line_toread = textboxtext.Replace("\r\n", ";");
+            }
+
+            // Empty handler (button5 isn't used yet).
+            private void button5_Click(object sender, EventArgs e)
+            {
+
+            }
+
+            // Empty handler (not used).
+            private void textBox1_TextChanged(object sender, EventArgs e)
+            {
+
+            }
+
+            // Empty handler (not used).
+            private void Status_TextChanged(object sender, EventArgs e)
+            {
+
+            }
+        
+
+
+    
     }
 }
